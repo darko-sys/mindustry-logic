@@ -1,0 +1,169 @@
+# Storage Control 2: shows 16 items of a storage and unloads what gets too full
+# Links: display1, message1, unloader1 to unloader8 and one storage (container, vault or core)
+set LIMIT 95
+set index -1
+# --- the storage is the linked block with the largest capacity
+search:
+set i 0
+set cap 0
+next:
+getlink b i
+jump done equal b null
+sensor c b @itemCapacity
+select index greaterThan c cap i index
+select storage greaterThan c cap b storage
+op max cap cap c
+op add i i 1
+jump next always
+done:
+jump found greaterThan cap 100
+print "[scarlet]Storage Control: no storage linked"
+printflush message1
+set index -1
+jump search always
+found:
+op mul max cap LIMIT
+op div max max 100
+op div scale 88 cap
+op mul line max scale
+op add line2 line 88
+print "[accent]Storage Control 2[]\nby [royal]Darkanoid[]\nunloads above "
+print LIMIT
+print " %"
+printflush message1
+# --- control all unloaders, draw half of the display, repeat for the other half
+main:
+op add back @counter 1
+jump control always
+draw clear 64 64 64 0 0 0
+draw color 128 128 128 255 0 0
+op mul h a1 scale
+draw rect 1 88 22 h 0 0
+op mul h a3 scale
+draw rect 45 88 22 h 0 0
+op mul h a5 scale
+draw rect 89 88 22 h 0 0
+op mul h a7 scale
+draw rect 133 88 22 h 0 0
+draw color 192 192 192 255 0 0
+op mul h a2 scale
+draw rect 23 88 22 h 0 0
+op mul h a4 scale
+draw rect 67 88 22 h 0 0
+op mul h a6 scale
+draw rect 111 88 22 h 0 0
+op mul h a8 scale
+draw rect 155 88 22 h 0 0
+draw image 12 100 @surge-alloy 22 0 0
+draw image 34 100 @phase-fabric 22 0 0
+draw image 56 100 @plastanium 22 0 0
+draw image 78 100 @silicon 22 0 0
+draw image 100 100 @graphite 22 0 0
+draw image 122 100 @titanium 22 0 0
+draw image 144 100 @thorium 22 0 0
+draw image 166 100 @blast-compound 22 0 0
+op add back @counter 1
+jump control always
+draw color 192 192 192 255 0 0
+op mul h b1 scale
+draw rect 1 0 22 h 0 0
+op mul h b3 scale
+draw rect 45 0 22 h 0 0
+op mul h b5 scale
+draw rect 89 0 22 h 0 0
+op mul h b7 scale
+draw rect 133 0 22 h 0 0
+draw color 128 128 128 255 0 0
+op mul h b2 scale
+draw rect 23 0 22 h 0 0
+op mul h b4 scale
+draw rect 67 0 22 h 0 0
+op mul h b6 scale
+draw rect 111 0 22 h 0 0
+op mul h b8 scale
+draw rect 155 0 22 h 0 0
+draw image 12 12 @copper 22 0 0
+draw image 34 12 @lead 22 0 0
+draw image 56 12 @metaglass 22 0 0
+draw image 78 12 @coal 22 0 0
+draw image 100 12 @scrap 22 0 0
+draw image 122 12 @spore-pod 22 0 0
+draw image 144 12 @pyratite 22 0 0
+draw image 166 12 @sand 22 0 0
+draw color 255 0 0 255 0 0
+draw stroke 2 0 0 0 0 0
+draw line 0 line 176 line 0 0
+draw line 0 line2 176 line2 0 0
+drawflush display1
+jump main always
+# --- search again if the storage was removed, rebuilt, linked anew or enlarged
+control:
+getlink b index
+jump search notEqual b storage
+sensor c b @itemCapacity
+jump search notEqual c cap
+# unloader1: surge-alloy or copper
+sensor a1 storage @surge-alloy
+sensor b1 storage @copper
+select item greaterThan a1 b1 @surge-alloy @copper
+op max n a1 b1
+op greaterThan on n max
+control config unloader1 item 0 0 0
+control enabled unloader1 on 0 0 0
+# unloader2: phase-fabric or lead
+sensor a2 storage @phase-fabric
+sensor b2 storage @lead
+select item greaterThan a2 b2 @phase-fabric @lead
+op max n a2 b2
+op greaterThan on n max
+control config unloader2 item 0 0 0
+control enabled unloader2 on 0 0 0
+# unloader3: plastanium or metaglass
+sensor a3 storage @plastanium
+sensor b3 storage @metaglass
+select item greaterThan a3 b3 @plastanium @metaglass
+op max n a3 b3
+op greaterThan on n max
+control config unloader3 item 0 0 0
+control enabled unloader3 on 0 0 0
+# unloader4: silicon or coal
+sensor a4 storage @silicon
+sensor b4 storage @coal
+select item greaterThan a4 b4 @silicon @coal
+op max n a4 b4
+op greaterThan on n max
+control config unloader4 item 0 0 0
+control enabled unloader4 on 0 0 0
+# unloader5: graphite or scrap
+sensor a5 storage @graphite
+sensor b5 storage @scrap
+select item greaterThan a5 b5 @graphite @scrap
+op max n a5 b5
+op greaterThan on n max
+control config unloader5 item 0 0 0
+control enabled unloader5 on 0 0 0
+# unloader6: titanium or spore-pod
+sensor a6 storage @titanium
+sensor b6 storage @spore-pod
+select item greaterThan a6 b6 @titanium @spore-pod
+op max n a6 b6
+op greaterThan on n max
+control config unloader6 item 0 0 0
+control enabled unloader6 on 0 0 0
+# unloader7: thorium or pyratite
+sensor a7 storage @thorium
+sensor b7 storage @pyratite
+select item greaterThan a7 b7 @thorium @pyratite
+op max n a7 b7
+op greaterThan on n max
+control config unloader7 item 0 0 0
+control enabled unloader7 on 0 0 0
+# unloader8: blast-compound or sand
+sensor a8 storage @blast-compound
+sensor b8 storage @sand
+select item greaterThan a8 b8 @blast-compound @sand
+op max n a8 b8
+op greaterThan on n max
+control config unloader8 item 0 0 0
+control enabled unloader8 on 0 0 0
+set @counter back
