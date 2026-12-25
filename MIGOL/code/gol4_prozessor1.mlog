@@ -1,0 +1,1064 @@
+# Conways Game of Life, 96x52, Torus, vier Hyper-Prozessoren (Mindustry v8)
+# Prozessor 1 von 4: Spalten 0 bis 23. Aufgabe: Takt
+# TEMPO = Mindestabstand zweier Generationen in Ticks (60 = 1 pro Sekunde)
+set TEMPO 6
+op sub BASE 2 0.0000000000001
+op floor go @tick 0
+set last 1
+set cmd 12
+jump adv always
+# --- warten, bis alle fertig sind; dann naechsten Schritt ansagen
+main:
+read q processor1 "done"
+jump main notEqual q go
+read q processor2 "done"
+jump main notEqual q go
+read q processor3 "done"
+jump main notEqual q go
+jump screen equal cmd 12
+jump begin equal cmd 14
+sensor e display1 @bufferSize
+jump main greaterThan e 0
+read w processor2 "want"
+jump choose notEqual w 0
+read q processor2 "pause"
+jump run equal q 0
+# Pause: fertige Generation noch zeigen, dann warten
+jump main equal cmd 13
+set cmd 13
+jump adv always
+run:
+jump main lessThan @tick next
+# Display neu gebaut oder Spielstand geladen: Muster neu starten
+sensor e display1 @operations
+op lessThan q e ops
+set ops e
+set w last
+jump choose notEqual q 0
+op add next @tick TEMPO
+set cmd 0
+jump adv always
+choose:
+set last w
+set cmd 12
+jump adv always
+screen:
+set cmd 14
+jump adv always
+begin:
+set cmd last
+adv:
+op add due @tick 1
+op add go go 1
+set g go
+# --- alle vier zeigen ihre fertigen Streifen im selben Tick
+show:
+jump show lessThan @tick due
+drawflush display1
+draw col %ffd37fff 0 0 0 0 0
+set ent 135
+set cnt 1
+jump phaseA equal cmd 0
+jump finish greaterThanEq cmd 13
+# --- Muster laden
+set P 0
+select P equal cmd 2 "....AEAAAAABAAAAABEAAAAAFAAAAAAMAAAAADAAAAA.....AAAACAAAAAAIAAAAAKAAAAACIAAAAAGAAAAABIA.....AEAAAAABAAAAABEAAAAAFAAAAAAMAAAAADAAAAA." P
+select P equal cmd 3 "........AOAAAAAAAABMABCAAAAAAAACEAACAAAAAAAAAEAACAAAAAAAAEEABEAAADIAAAAEAAAAAAEIAAACIAAAAAAAIAAAAAAAAAAAIIAAAAAAAAAAAIIAAAAAAAAAAAAIAAAAAAAAAAAFAAAAAAA....." P
+select P equal cmd 4 "...ADAAAAAAAAAAAADAAAAAAAAAAA........ADIAAAAAAAAAAAEEAAAAAAAAAAAICAAAAAAAAAAAICAAAAAAAAAAABAAAAAAAAAAAAEEAAAAAAAAAAADIAAAAAAAAAAABAAAAAAAAAAA..AOAAAAAAAAAAA" P
+select P equal cmd 5 ".....AAHBMAAADIOAA.ABAKBAAAIFAIAABAKBAAAIFAIAABAKBAAAIFAIAAAHBMAAADIOAA.AAHBMAAADIOAAABAKBAAAIFAIAABAKBAAAIFAIAABAKBAAAIFAIA.AAHBMAAADIOAA......" P
+select P equal cmd 6 ".......AAIAAAEAAACAAAAIAAAEAAACAAAAIAAAEAAACAAAAIAAAEAAACAAAAIAAAEAAACAAAAIAAAEAAACAAAAIAAAEAAACAAAAIAAAEAAACAAAAIAAAEAAACAAAAIAAAEAAACAA......." P
+select P equal cmd 7 "........AANPIAAABLPAAAANPIAAABLPAAAAMAAAAABIAAAAAMBIAAABIDAAAAMBIAAABIDAAAAMBIAAABIDAAAAABIAAAAADAAAAPNIAAABPLAAAAPNIAAABPLAA......." P
+select P equal cmd 8 ".........ADIAABMAAAOAAADIAABMAAAOAAADIAABMAAAOAAAAHAAADIAABMAAAHAAADIAABMAAAHAAADIAABMA........." P
+select P equal cmd 9 "........................" P
+select P equal cmd 10 "........................" P
+select P equal cmd 11 "........................" P
+set y 0
+read c P 0
+set p 1
+row:
+set t 0
+jump put equal cmd 12
+jump rnd equal cmd 1
+jump dot equal c 46
+set t 1
+char:
+op sub c c 65
+op mul t t 16
+op add t t c
+read c P p
+op add p p 1
+jump char lessThan t 4503599627370496
+op sub t t 4503599627370496
+jump put always
+dot:
+read c P p
+op add p p 1
+jump put always
+rnd:
+op rand a 4503599627370496 0
+op rand b 4503599627370496 0
+op rand t 4503599627370496 0
+op or a a b
+op and t t a
+put:
+op mul j y 2
+op add y y 1
+op add @counter @counter j
+op xor D0 t r0
+jump row always
+op xor D1 t r1
+jump row always
+op xor D2 t r2
+jump row always
+op xor D3 t r3
+jump row always
+op xor D4 t r4
+jump row always
+op xor D5 t r5
+jump row always
+op xor D6 t r6
+jump row always
+op xor D7 t r7
+jump row always
+op xor D8 t r8
+jump row always
+op xor D9 t r9
+jump row always
+op xor D10 t r10
+jump row always
+op xor D11 t r11
+jump row always
+op xor D12 t r12
+jump row always
+op xor D13 t r13
+jump row always
+op xor D14 t r14
+jump row always
+op xor D15 t r15
+jump row always
+op xor D16 t r16
+jump row always
+op xor D17 t r17
+jump row always
+op xor D18 t r18
+jump row always
+op xor D19 t r19
+jump row always
+op xor D20 t r20
+jump row always
+op xor D21 t r21
+jump row always
+op xor D22 t r22
+jump row always
+op xor D23 t r23
+jump phaseA always
+# --- Spalte zeichnen: v = neu lebend, w = gestorben. ent merkt sich die aktuelle Farbe, spart Farbwechsel
+paint:
+set @counter ent
+paintL:
+jump paintLm equal v 0
+paintLv:
+op logn x v BASE
+op shl b 1 x
+op sub v v b
+draw rect y x 1 1 0 0
+op add cnt cnt 1
+jump paintLv greaterThan v 0
+paintLm:
+jump paintE equal w 0
+draw col %1c1e26ff 0 0 0 0 0
+paintLw:
+op logn x w BASE
+op shl b 1 x
+op sub w w b
+draw rect y x 1 1 0 0
+op add cnt cnt 1
+jump paintLw greaterThan w 0
+set ent 152
+jump paintE always
+paintD:
+jump paintDm equal w 0
+paintDw:
+op logn x w BASE
+op shl b 1 x
+op sub w w b
+draw rect y x 1 1 0 0
+op add cnt cnt 1
+jump paintDw greaterThan w 0
+paintDm:
+jump paintE equal v 0
+draw col %ffd37fff 0 0 0 0 0
+paintDv:
+op logn x v BASE
+op shl b 1 x
+op sub v v b
+draw rect y x 1 1 0 0
+op add cnt cnt 1
+jump paintDv greaterThan v 0
+set ent 135
+# Zeichenpuffer fasst 256 Befehle: nur wenn er fast voll ist, vorzeitig abschicken
+paintE:
+op add cnt cnt 1
+jump paintR lessThan cnt 215
+full:
+sensor e display1 @bufferSize
+jump full greaterThan e 0
+drawflush display1
+draw col %ffd37fff 0 0 0 0 0
+set ent 135
+set cnt 1
+paintR:
+set @counter ret
+# --- Phase A: Aenderungen uebernehmen, zeichnen, Teilsummen bilden
+phaseA:
+set CH 0
+jump a0x equal D0 0
+op and w D0 r0
+op xor r0 r0 D0
+op and v D0 r0
+op or CH CH 1
+op add L r0 r0
+op mod L L 4503599627370495
+op mul Q r0 2251799813685248
+op mod Q Q 4503599627370495
+op xor m0 L Q
+op and n0 L Q
+op xor s0 m0 r0
+op and t m0 r0
+op or c0 n0 t
+set y 0
+op add ret @counter 1
+jump paint always
+a0x:
+jump a1x equal D1 0
+op and w D1 r1
+op xor r1 r1 D1
+op and v D1 r1
+op or CH CH 2
+op add L r1 r1
+op mod L L 4503599627370495
+op mul Q r1 2251799813685248
+op mod Q Q 4503599627370495
+op xor m1 L Q
+op and n1 L Q
+op xor s1 m1 r1
+op and t m1 r1
+op or c1 n1 t
+set y 1
+op add ret @counter 1
+jump paint always
+a1x:
+jump a2x equal D2 0
+op and w D2 r2
+op xor r2 r2 D2
+op and v D2 r2
+op or CH CH 4
+op add L r2 r2
+op mod L L 4503599627370495
+op mul Q r2 2251799813685248
+op mod Q Q 4503599627370495
+op xor m2 L Q
+op and n2 L Q
+op xor s2 m2 r2
+op and t m2 r2
+op or c2 n2 t
+set y 2
+op add ret @counter 1
+jump paint always
+a2x:
+jump a3x equal D3 0
+op and w D3 r3
+op xor r3 r3 D3
+op and v D3 r3
+op or CH CH 8
+op add L r3 r3
+op mod L L 4503599627370495
+op mul Q r3 2251799813685248
+op mod Q Q 4503599627370495
+op xor m3 L Q
+op and n3 L Q
+op xor s3 m3 r3
+op and t m3 r3
+op or c3 n3 t
+set y 3
+op add ret @counter 1
+jump paint always
+a3x:
+jump a4x equal D4 0
+op and w D4 r4
+op xor r4 r4 D4
+op and v D4 r4
+op or CH CH 16
+op add L r4 r4
+op mod L L 4503599627370495
+op mul Q r4 2251799813685248
+op mod Q Q 4503599627370495
+op xor m4 L Q
+op and n4 L Q
+op xor s4 m4 r4
+op and t m4 r4
+op or c4 n4 t
+set y 4
+op add ret @counter 1
+jump paint always
+a4x:
+jump a5x equal D5 0
+op and w D5 r5
+op xor r5 r5 D5
+op and v D5 r5
+op or CH CH 32
+op add L r5 r5
+op mod L L 4503599627370495
+op mul Q r5 2251799813685248
+op mod Q Q 4503599627370495
+op xor m5 L Q
+op and n5 L Q
+op xor s5 m5 r5
+op and t m5 r5
+op or c5 n5 t
+set y 5
+op add ret @counter 1
+jump paint always
+a5x:
+jump a6x equal D6 0
+op and w D6 r6
+op xor r6 r6 D6
+op and v D6 r6
+op or CH CH 64
+op add L r6 r6
+op mod L L 4503599627370495
+op mul Q r6 2251799813685248
+op mod Q Q 4503599627370495
+op xor m6 L Q
+op and n6 L Q
+op xor s6 m6 r6
+op and t m6 r6
+op or c6 n6 t
+set y 6
+op add ret @counter 1
+jump paint always
+a6x:
+jump a7x equal D7 0
+op and w D7 r7
+op xor r7 r7 D7
+op and v D7 r7
+op or CH CH 128
+op add L r7 r7
+op mod L L 4503599627370495
+op mul Q r7 2251799813685248
+op mod Q Q 4503599627370495
+op xor m7 L Q
+op and n7 L Q
+op xor s7 m7 r7
+op and t m7 r7
+op or c7 n7 t
+set y 7
+op add ret @counter 1
+jump paint always
+a7x:
+jump a8x equal D8 0
+op and w D8 r8
+op xor r8 r8 D8
+op and v D8 r8
+op or CH CH 256
+op add L r8 r8
+op mod L L 4503599627370495
+op mul Q r8 2251799813685248
+op mod Q Q 4503599627370495
+op xor m8 L Q
+op and n8 L Q
+op xor s8 m8 r8
+op and t m8 r8
+op or c8 n8 t
+set y 8
+op add ret @counter 1
+jump paint always
+a8x:
+jump a9x equal D9 0
+op and w D9 r9
+op xor r9 r9 D9
+op and v D9 r9
+op or CH CH 512
+op add L r9 r9
+op mod L L 4503599627370495
+op mul Q r9 2251799813685248
+op mod Q Q 4503599627370495
+op xor m9 L Q
+op and n9 L Q
+op xor s9 m9 r9
+op and t m9 r9
+op or c9 n9 t
+set y 9
+op add ret @counter 1
+jump paint always
+a9x:
+jump a10x equal D10 0
+op and w D10 r10
+op xor r10 r10 D10
+op and v D10 r10
+op or CH CH 1024
+op add L r10 r10
+op mod L L 4503599627370495
+op mul Q r10 2251799813685248
+op mod Q Q 4503599627370495
+op xor m10 L Q
+op and n10 L Q
+op xor s10 m10 r10
+op and t m10 r10
+op or c10 n10 t
+set y 10
+op add ret @counter 1
+jump paint always
+a10x:
+jump a11x equal D11 0
+op and w D11 r11
+op xor r11 r11 D11
+op and v D11 r11
+op or CH CH 2048
+op add L r11 r11
+op mod L L 4503599627370495
+op mul Q r11 2251799813685248
+op mod Q Q 4503599627370495
+op xor m11 L Q
+op and n11 L Q
+op xor s11 m11 r11
+op and t m11 r11
+op or c11 n11 t
+set y 11
+op add ret @counter 1
+jump paint always
+a11x:
+jump a12x equal D12 0
+op and w D12 r12
+op xor r12 r12 D12
+op and v D12 r12
+op or CH CH 4096
+op add L r12 r12
+op mod L L 4503599627370495
+op mul Q r12 2251799813685248
+op mod Q Q 4503599627370495
+op xor m12 L Q
+op and n12 L Q
+op xor s12 m12 r12
+op and t m12 r12
+op or c12 n12 t
+set y 12
+op add ret @counter 1
+jump paint always
+a12x:
+jump a13x equal D13 0
+op and w D13 r13
+op xor r13 r13 D13
+op and v D13 r13
+op or CH CH 8192
+op add L r13 r13
+op mod L L 4503599627370495
+op mul Q r13 2251799813685248
+op mod Q Q 4503599627370495
+op xor m13 L Q
+op and n13 L Q
+op xor s13 m13 r13
+op and t m13 r13
+op or c13 n13 t
+set y 13
+op add ret @counter 1
+jump paint always
+a13x:
+jump a14x equal D14 0
+op and w D14 r14
+op xor r14 r14 D14
+op and v D14 r14
+op or CH CH 16384
+op add L r14 r14
+op mod L L 4503599627370495
+op mul Q r14 2251799813685248
+op mod Q Q 4503599627370495
+op xor m14 L Q
+op and n14 L Q
+op xor s14 m14 r14
+op and t m14 r14
+op or c14 n14 t
+set y 14
+op add ret @counter 1
+jump paint always
+a14x:
+jump a15x equal D15 0
+op and w D15 r15
+op xor r15 r15 D15
+op and v D15 r15
+op or CH CH 32768
+op add L r15 r15
+op mod L L 4503599627370495
+op mul Q r15 2251799813685248
+op mod Q Q 4503599627370495
+op xor m15 L Q
+op and n15 L Q
+op xor s15 m15 r15
+op and t m15 r15
+op or c15 n15 t
+set y 15
+op add ret @counter 1
+jump paint always
+a15x:
+jump a16x equal D16 0
+op and w D16 r16
+op xor r16 r16 D16
+op and v D16 r16
+op or CH CH 65536
+op add L r16 r16
+op mod L L 4503599627370495
+op mul Q r16 2251799813685248
+op mod Q Q 4503599627370495
+op xor m16 L Q
+op and n16 L Q
+op xor s16 m16 r16
+op and t m16 r16
+op or c16 n16 t
+set y 16
+op add ret @counter 1
+jump paint always
+a16x:
+jump a17x equal D17 0
+op and w D17 r17
+op xor r17 r17 D17
+op and v D17 r17
+op or CH CH 131072
+op add L r17 r17
+op mod L L 4503599627370495
+op mul Q r17 2251799813685248
+op mod Q Q 4503599627370495
+op xor m17 L Q
+op and n17 L Q
+op xor s17 m17 r17
+op and t m17 r17
+op or c17 n17 t
+set y 17
+op add ret @counter 1
+jump paint always
+a17x:
+jump a18x equal D18 0
+op and w D18 r18
+op xor r18 r18 D18
+op and v D18 r18
+op or CH CH 262144
+op add L r18 r18
+op mod L L 4503599627370495
+op mul Q r18 2251799813685248
+op mod Q Q 4503599627370495
+op xor m18 L Q
+op and n18 L Q
+op xor s18 m18 r18
+op and t m18 r18
+op or c18 n18 t
+set y 18
+op add ret @counter 1
+jump paint always
+a18x:
+jump a19x equal D19 0
+op and w D19 r19
+op xor r19 r19 D19
+op and v D19 r19
+op or CH CH 524288
+op add L r19 r19
+op mod L L 4503599627370495
+op mul Q r19 2251799813685248
+op mod Q Q 4503599627370495
+op xor m19 L Q
+op and n19 L Q
+op xor s19 m19 r19
+op and t m19 r19
+op or c19 n19 t
+set y 19
+op add ret @counter 1
+jump paint always
+a19x:
+jump a20x equal D20 0
+op and w D20 r20
+op xor r20 r20 D20
+op and v D20 r20
+op or CH CH 1048576
+op add L r20 r20
+op mod L L 4503599627370495
+op mul Q r20 2251799813685248
+op mod Q Q 4503599627370495
+op xor m20 L Q
+op and n20 L Q
+op xor s20 m20 r20
+op and t m20 r20
+op or c20 n20 t
+set y 20
+op add ret @counter 1
+jump paint always
+a20x:
+jump a21x equal D21 0
+op and w D21 r21
+op xor r21 r21 D21
+op and v D21 r21
+op or CH CH 2097152
+op add L r21 r21
+op mod L L 4503599627370495
+op mul Q r21 2251799813685248
+op mod Q Q 4503599627370495
+op xor m21 L Q
+op and n21 L Q
+op xor s21 m21 r21
+op and t m21 r21
+op or c21 n21 t
+set y 21
+op add ret @counter 1
+jump paint always
+a21x:
+jump a22x equal D22 0
+op and w D22 r22
+op xor r22 r22 D22
+op and v D22 r22
+op or CH CH 4194304
+op add L r22 r22
+op mod L L 4503599627370495
+op mul Q r22 2251799813685248
+op mod Q Q 4503599627370495
+op xor m22 L Q
+op and n22 L Q
+op xor s22 m22 r22
+op and t m22 r22
+op or c22 n22 t
+set y 22
+op add ret @counter 1
+jump paint always
+a22x:
+jump a23x equal D23 0
+op and w D23 r23
+op xor r23 r23 D23
+op and v D23 r23
+op or CH CH 8388608
+op add L r23 r23
+op mod L L 4503599627370495
+op mul Q r23 2251799813685248
+op mod Q Q 4503599627370495
+op xor m23 L Q
+op and n23 L Q
+op xor s23 m23 r23
+op and t m23 r23
+op or c23 n23 t
+set y 23
+op add ret @counter 1
+jump paint always
+a23x:
+# --- Rand mit den Nachbarn austauschen
+set ready g
+w1:
+read q processor1 "ready"
+jump w1 lessThan q g
+w2:
+read q processor2 "ready"
+jump w2 lessThan q g
+read sp processor1 "s23"
+read cp processor1 "c23"
+read hp processor1 "CH"
+read sn processor2 "s0"
+read cn processor2 "c0"
+read hn processor2 "CH"
+# --- Phase B: naechste Generation, 52 Zellen gleichzeitig
+op and e CH 7
+op and q hp 8388608
+op or e e q
+jump b2 equal e 0
+op xor x sp s1
+op xor o x m0
+op and k sp s1
+op and x x m0
+op or k k x
+op or A cp c1
+op xor p cp c1
+op or C n0 k
+op xor q n0 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r0
+op and A A o
+op xor D0 A r0
+op xor x s0 s2
+op xor o x m1
+op and k s0 s2
+op and x x m1
+op or k k x
+op or A c0 c2
+op xor p c0 c2
+op or C n1 k
+op xor q n1 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r1
+op and A A o
+op xor D1 A r1
+b2:
+op and e CH 30
+jump b4 equal e 0
+op xor x s1 s3
+op xor o x m2
+op and k s1 s3
+op and x x m2
+op or k k x
+op or A c1 c3
+op xor p c1 c3
+op or C n2 k
+op xor q n2 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r2
+op and A A o
+op xor D2 A r2
+op xor x s2 s4
+op xor o x m3
+op and k s2 s4
+op and x x m3
+op or k k x
+op or A c2 c4
+op xor p c2 c4
+op or C n3 k
+op xor q n3 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r3
+op and A A o
+op xor D3 A r3
+b4:
+op and e CH 120
+jump b6 equal e 0
+op xor x s3 s5
+op xor o x m4
+op and k s3 s5
+op and x x m4
+op or k k x
+op or A c3 c5
+op xor p c3 c5
+op or C n4 k
+op xor q n4 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r4
+op and A A o
+op xor D4 A r4
+op xor x s4 s6
+op xor o x m5
+op and k s4 s6
+op and x x m5
+op or k k x
+op or A c4 c6
+op xor p c4 c6
+op or C n5 k
+op xor q n5 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r5
+op and A A o
+op xor D5 A r5
+b6:
+op and e CH 480
+jump b8 equal e 0
+op xor x s5 s7
+op xor o x m6
+op and k s5 s7
+op and x x m6
+op or k k x
+op or A c5 c7
+op xor p c5 c7
+op or C n6 k
+op xor q n6 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r6
+op and A A o
+op xor D6 A r6
+op xor x s6 s8
+op xor o x m7
+op and k s6 s8
+op and x x m7
+op or k k x
+op or A c6 c8
+op xor p c6 c8
+op or C n7 k
+op xor q n7 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r7
+op and A A o
+op xor D7 A r7
+b8:
+op and e CH 1920
+jump b10 equal e 0
+op xor x s7 s9
+op xor o x m8
+op and k s7 s9
+op and x x m8
+op or k k x
+op or A c7 c9
+op xor p c7 c9
+op or C n8 k
+op xor q n8 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r8
+op and A A o
+op xor D8 A r8
+op xor x s8 s10
+op xor o x m9
+op and k s8 s10
+op and x x m9
+op or k k x
+op or A c8 c10
+op xor p c8 c10
+op or C n9 k
+op xor q n9 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r9
+op and A A o
+op xor D9 A r9
+b10:
+op and e CH 7680
+jump b12 equal e 0
+op xor x s9 s11
+op xor o x m10
+op and k s9 s11
+op and x x m10
+op or k k x
+op or A c9 c11
+op xor p c9 c11
+op or C n10 k
+op xor q n10 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r10
+op and A A o
+op xor D10 A r10
+op xor x s10 s12
+op xor o x m11
+op and k s10 s12
+op and x x m11
+op or k k x
+op or A c10 c12
+op xor p c10 c12
+op or C n11 k
+op xor q n11 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r11
+op and A A o
+op xor D11 A r11
+b12:
+op and e CH 30720
+jump b14 equal e 0
+op xor x s11 s13
+op xor o x m12
+op and k s11 s13
+op and x x m12
+op or k k x
+op or A c11 c13
+op xor p c11 c13
+op or C n12 k
+op xor q n12 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r12
+op and A A o
+op xor D12 A r12
+op xor x s12 s14
+op xor o x m13
+op and k s12 s14
+op and x x m13
+op or k k x
+op or A c12 c14
+op xor p c12 c14
+op or C n13 k
+op xor q n13 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r13
+op and A A o
+op xor D13 A r13
+b14:
+op and e CH 122880
+jump b16 equal e 0
+op xor x s13 s15
+op xor o x m14
+op and k s13 s15
+op and x x m14
+op or k k x
+op or A c13 c15
+op xor p c13 c15
+op or C n14 k
+op xor q n14 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r14
+op and A A o
+op xor D14 A r14
+op xor x s14 s16
+op xor o x m15
+op and k s14 s16
+op and x x m15
+op or k k x
+op or A c14 c16
+op xor p c14 c16
+op or C n15 k
+op xor q n15 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r15
+op and A A o
+op xor D15 A r15
+b16:
+op and e CH 491520
+jump b18 equal e 0
+op xor x s15 s17
+op xor o x m16
+op and k s15 s17
+op and x x m16
+op or k k x
+op or A c15 c17
+op xor p c15 c17
+op or C n16 k
+op xor q n16 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r16
+op and A A o
+op xor D16 A r16
+op xor x s16 s18
+op xor o x m17
+op and k s16 s18
+op and x x m17
+op or k k x
+op or A c16 c18
+op xor p c16 c18
+op or C n17 k
+op xor q n17 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r17
+op and A A o
+op xor D17 A r17
+b18:
+op and e CH 1966080
+jump b20 equal e 0
+op xor x s17 s19
+op xor o x m18
+op and k s17 s19
+op and x x m18
+op or k k x
+op or A c17 c19
+op xor p c17 c19
+op or C n18 k
+op xor q n18 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r18
+op and A A o
+op xor D18 A r18
+op xor x s18 s20
+op xor o x m19
+op and k s18 s20
+op and x x m19
+op or k k x
+op or A c18 c20
+op xor p c18 c20
+op or C n19 k
+op xor q n19 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r19
+op and A A o
+op xor D19 A r19
+b20:
+op and e CH 7864320
+jump b22 equal e 0
+op xor x s19 s21
+op xor o x m20
+op and k s19 s21
+op and x x m20
+op or k k x
+op or A c19 c21
+op xor p c19 c21
+op or C n20 k
+op xor q n20 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r20
+op and A A o
+op xor D20 A r20
+op xor x s20 s22
+op xor o x m21
+op and k s20 s22
+op and x x m21
+op or k k x
+op or A c20 c22
+op xor p c20 c22
+op or C n21 k
+op xor q n21 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r21
+op and A A o
+op xor D21 A r21
+b22:
+op and e CH 14680064
+op and q hn 1
+op or e e q
+jump b24 equal e 0
+op xor x s21 s23
+op xor o x m22
+op and k s21 s23
+op and x x m22
+op or k k x
+op or A c21 c23
+op xor p c21 c23
+op or C n22 k
+op xor q n22 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r22
+op and A A o
+op xor D22 A r22
+op xor x s22 sn
+op xor o x m23
+op and k s22 sn
+op and x x m23
+op or k k x
+op or A c22 cn
+op xor p c22 cn
+op or C n23 k
+op xor q n23 k
+op xor A A C
+op or p p q
+op and A A p
+op or o o r23
+op and A A o
+op xor D23 A r23
+b24:
+finish:
+set done g
+jump main always

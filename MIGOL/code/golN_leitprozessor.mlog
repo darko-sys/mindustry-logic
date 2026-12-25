@@ -1,0 +1,661 @@
+# Game of Life: LEITPROZESSOR. Mit jedem Rechenprozessor verbinden, er teilt die Welt selbst auf.
+# switch1 = Zufall
+# switch2 = Kaleidoskop
+# switch3 = Achter
+# switch4 = Pulsar
+# switch5 = Koks Galaxie
+# switch6 = Pentadekathlon
+# switch7 = Gleiter
+# switch8 = Raumschiffe
+# switch9 = Gleiterkanonen
+# switch10 = R-Pentomino
+# switch11 = Eichel
+# switch12 = Die-hard
+# switch13 = Pause; message1 = Muster und Generation; message2 = Prozessoren und Displaygroesse
+# TEMPO = Mindestabstand zweier Generationen in Ticks (60 = 1 pro Sekunde)
+set TEMPO 6
+op floor go @tick 0
+set cg go
+set cmd 1
+set want 0
+set links -1
+# --- warten, bis alle fertig sind; dabei Platz im Bild vergeben
+main:
+# (nicht @links: in Build 28082 liefert das die Sensor-Eigenschaft statt der Anzahl)
+getlink q links
+jump scan notEqual q null
+op sub q links 1
+getlink q q
+jump scan equal q null
+jump main equal n 0
+jump same equal @tick lt
+set lt @tick
+op add upd upd 1
+same:
+set left 0
+op sub e upd gu
+jump closed lessThan e 2
+sensor q display1 @bufferSize
+jump closed notEqual q 0
+set left 3
+closed:
+set late 0
+set b first
+set k 0
+lp:
+read q b "req"
+jump nogrant equal q 0
+jump nogrant lessThan left 1
+write 0 b "req"
+op sub left left 1
+set gu upd
+nogrant:
+read q b "done"
+select late notEqual q go 1 late
+read b b "dn"
+op add k k 1
+jump lp lessThan k n
+jump idle equal late 0
+jump main lessThan @tick limit
+# --- jemand haengt: Display ausser Sicht, ohne Kuehlung oder neu geladen
+sensor q display1 @bufferSize
+jump again notEqual q 0
+# wer schon vor dem Randaustausch haengt, ist der Schuldige; seine Nachbarn warten nur auf ihn
+set nm "ready"
+jump seek equal cmd 0
+seekd:
+set nm "done"
+seek:
+set b first
+set k 1
+find:
+read q b nm
+jump found notEqual q go
+read b b "dn"
+op add k k 1
+jump find lessThanEq k n
+jump seekd equal nm "ready"
+jump main always
+found:
+read q b "boss"
+jump scan equal q null
+set HINT "\n[scarlet]Rechenprozessor "
+set HINT2 k
+set HINT3 " antwortet nicht: Kühlung prüfen"
+op add ret @counter 1
+jump info always
+again:
+op add limit @tick 300
+jump main always
+# --- alle fertig: einmal pro Schritt auswerten
+idle:
+jump counted equal cg go
+set cg go
+set sum 0
+set ch 0
+set b first
+set k 0
+l2:
+read q b "cnt"
+op add sum sum q
+read q b "CH"
+op or ch ch q
+read b b "dn"
+op add k k 1
+jump l2 lessThan k n
+jump counted equal cmd 1
+op notEqual e ch 0
+op add gen gen e
+print NAME
+print gen
+printflush message1
+counted:
+sensor e switch1 @enabled
+select want notEqual e 0 0 want
+sensor e switch2 @enabled
+select want notEqual e 0 1 want
+sensor e switch3 @enabled
+select want notEqual e 0 2 want
+sensor e switch4 @enabled
+select want notEqual e 0 3 want
+sensor e switch5 @enabled
+select want notEqual e 0 4 want
+sensor e switch6 @enabled
+select want notEqual e 0 5 want
+sensor e switch7 @enabled
+select want notEqual e 0 6 want
+sensor e switch8 @enabled
+select want notEqual e 0 7 want
+sensor e switch9 @enabled
+select want notEqual e 0 8 want
+sensor e switch10 @enabled
+select want notEqual e 0 9 want
+sensor e switch11 @enabled
+select want notEqual e 0 10 want
+sensor e switch12 @enabled
+select want notEqual e 0 11 want
+sensor pause switch13 @enabled
+jump fits lessThan sum 960
+# --- mehr Zeichenbefehle, als ein Bild fasst: gruppenweise zeigen
+set b first
+set k 0
+set acc 0
+fl:
+read c b "cnt"
+op add acc acc c
+jump fnow lessThan acc 960
+op add ret @counter 1
+jump drain always
+set acc c
+fnow:
+write 1 b "f"
+read b b "dn"
+op add k k 1
+jump fl lessThan k n
+op add ret @counter 1
+jump drain always
+set sum 0
+fits:
+sensor q display1 @bufferSize
+jump main notEqual q 0
+jump load greaterThanEq want 0
+jump run equal pause 0
+jump main equal cmd 1
+set cmd 1
+jump adv always
+run:
+jump main lessThan @tick next
+# Display neu gebaut oder Spielstand geladen: Muster neu starten
+sensor e display1 @operations
+op lessThan q e ops
+set ops e
+jump step equal q 0
+set want last
+jump main always
+step:
+op add next @tick TEMPO
+set ch0 0
+set cmd 0
+adv:
+op add due @tick 1
+op add limit @tick 600
+set gu upd
+op add go go 1
+jump main always
+drain:
+set lt @tick
+d1:
+jump d1 equal @tick lt
+set lt @tick
+d2:
+jump d2 equal @tick lt
+d3:
+sensor e display1 @bufferSize
+jump d3 notEqual e 0
+set @counter ret
+# --- Rechenprozessoren suchen und zum Ring verketten
+scan:
+set must 1
+set n 0
+set i 0
+s:
+getlink b i
+jump sd equal b null
+op add i i 1
+sensor t b @type
+jump s notEqual t @hyper-processor
+write display1 b "disp"
+jump sf equal n 0
+write prev b "up"
+write b prev "dn"
+jump sc always
+sf:
+set first b
+sc:
+set prev b
+op add n n 1
+jump s always
+sd:
+set links i
+op mul H n 12
+set HINT ""
+set HINT2 ""
+set HINT3 ""
+op add ret @counter 1
+jump info always
+jump main equal n 0
+write prev first "up"
+write first prev "dn"
+set b first
+op sub y H 1
+set k 0
+s2:
+write y b "Y0"
+op sub y y 12
+write go b "ready"
+write @this b "boss"
+read b b "dn"
+op add k k 1
+jump s2 lessThan k n
+op add limit @tick 600
+select want lessThan want 0 last want
+jump main always
+# --- Nachricht: Prozessoren, Welt, Display
+info:
+sensor dw display1 @displayWidth
+sensor dh display1 @displayHeight
+op idiv s dw 104
+op idiv e dh H
+op min s s e
+op idiv e 500 H
+op min e e 4
+op mul tw e 104
+op add tw tw 43
+op idiv tw tw 32
+op mul th e H
+op add th th 43
+op idiv th th 32
+print "Rechenprozessoren: "
+print n
+jump some greaterThan n 0
+print "\nLeitprozessor mit mindestens einem verbinden"
+jump flush always
+some:
+print "\nWelt: 104 x "
+print H
+print " Zellen\nDisplay jetzt: "
+print dw
+print " x "
+print dh
+print " px, "
+print s
+print " px je Zelle\nMaximales Display: "
+print tw
+print " x "
+print th
+print " Kacheln, "
+print e
+print " px je Zelle"
+print HINT
+print HINT2
+print HINT3
+jump flush greaterThan s 0
+print "\n[scarlet]Display zu klein für diese Welt"
+flush:
+printflush message2
+set @counter ret
+# --- Muster laden: erst das letzte Bild fertig zeigen
+load:
+jump ready equal cmd 1
+set cmd 1
+jump adv always
+ready:
+getlink b want
+control enabled b 0 0 0 0
+set HP 0
+set MIN 0
+set vw 104
+set vh H
+set hx 0
+set hy 0
+set zwei 0
+set NM "Zufall\nGeneration "
+jump chosen equal want 0
+set NM "Kaleidoskop\nGeneration "
+jump chosen equal want 1
+jump n2 notEqual want 2
+set NM "Achter\nGeneration "
+set MIN 12
+set P "OAAAAAAAAAAAA.OAAAAAAAAAAAA.OAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAH"
+set HP 6
+set vw 16
+set vh 16
+jump chosen always
+n2:
+jump n3 notEqual want 3
+set NM "Pulsar\nGeneration "
+set MIN 24
+set P "DIAAAAAAAAAAAAAAAAAAAAAAAO.ECAAAAAAAAAAAAAAAAAAAAAACBECAAAAAAAAAAAAAAAAAAAAAACBECAAAAAAAAAAAAAAAAAAAAAACBDIAAAAAAAAAAAAAAAAAAAAAAAO.DIAAAAAAAAAAAAAAAAAAAAAAAOECAAAAAAAAAAAAAAAAAAAAAACBECAAAAAAAAAAAAAAAAAAAAAACBECAAAAAAAAAAAAAAAAAAAAAACB.DIAAAAAAAAAAAAAAAAAAAAAAAO"
+set HP 13
+set vw 21
+set vh 21
+set hx 1
+set hy 1
+jump chosen always
+n3:
+jump n4 notEqual want 4
+set NM "Koks Galaxie\nGeneration "
+set MIN 24
+set P "PIAAAAAAAAAAAAAAAAAAAAAAANPIAAAAAAAAAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAAAAAAAAAAAMBIAAAAAAAAAAAAAAAAAAAAAAAMBIAAAAAAAAAAAAAAAAAAAAAAAMBIAAAAAAAAAAAAAAAAAAAAAAAMBIAAAAAAAAAAA.NIAAAAAAAAAAAAAAAAAAAAAAAPNIAAAAAAAAAAAAAAAAAAAAAAAP"
+set HP 9
+set vw 19
+set vh 19
+set hx 1
+set hy 1
+jump chosen always
+n4:
+jump n5 notEqual want 5
+set NM "Pentadekathlon\nGeneration "
+set MIN 12
+set P "PIAAAAAAAAAAAAAAAAAAAAAABP"
+set HP 1
+set vw 22
+set vh 15
+set hy 1
+jump chosen always
+n5:
+jump n6 notEqual want 6
+set NM "Gleiter\nGeneration "
+set MIN 12
+set P "AAAAACAAAAAAA=AAAAAEAAAAAAA=AAAAAHAAAAAAA=...AAAAACAIAAAAA=AAAAAEBAAAAAA=AAAAAHBMAAAAA="
+set HP 9
+set zwei 1
+jump chosen always
+n6:
+jump n7 notEqual want 7
+set NM "Raumschiffe\nGeneration "
+set MIN 24
+set P "AAAAAAAAAAAEI=AAAAAAAAAAAAE=AAAAAAAAAAAEE=AAAAAAAAAAADM=...BIAAAAAAAAAAA=ECAAAAAAAAAAA=ABAAAAAAAAAAA=EBAAAAAAAAAAA=DPAAAAAAAAAAA=..AAAAAAAAAAAEI=AAAAAAAAAAAAE=AAAAAAAAAAAEE=AAAAAAAAAAADM="
+set HP 18
+set vw 52
+set vh 24
+jump chosen always
+n7:
+jump n8 notEqual want 8
+set NM "Gleiterkanonen\nGeneration "
+set MIN 24
+set P ".AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAFAAMAAAAAAAAAAAAAAAAAAADAAAMCCAAAAAAAAAAAAAAAAAAADAAAMEBAAMAAAAAAAAAAAAAAAAAAAAMNBAAMAAAAAAAAAAAAAAAAAAAFAEBAAAAAAAAAAAAAAAAAAAAAAEACCAAAAAAAAAAA.AMAAAAAAAAAAA........AAAAAAAAAAAAAAAAAAAAAABIAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAEAAA..."
+set HP 24
+set vw 40
+set vh 24
+jump chosen lessThan H 36
+set P ".AAAAAACAAAAAAAAAAAACIAAAAAAAAAAACIAAAAAAAAAAACCAAAAAAAABIAAGAGAAAAACAAAACAMAAAAAABIAAGBBAAAAAPAAACBAMAAAAAAAAAAGCAIAGDBFIEAACAAAAAAAAAAACIGIIAGDCFMBKCCAAAAAAAAAAACACAIAAABFIDNCIAAAAAAAAAAAAABBAAAAAPADDAAAAAAAAAAAAAAAAGAAAAACAAAAAAAAAA.........................."
+set HP 36
+set vw 104
+set vh H
+jump chosen lessThan H 48
+set P ".AAAAIAAAAAAAAAAAAAAAABAAAAAAAAKAAAAAAAAAAAAAAAAFAAAAAGAABIBIAAAAAAAAAABIBIAAGAAGAABIEEAAAAAAAAAACCBIAAGAAAAABIICABIAAAABIAEBBIAAAAAAAAKBKCABIAAAABIAEFIFAAAAAAAAIAICAAAAAAAAAAEBABAAAAAAAAAAEEAAAAAAAAAACCAAAAAAAAAAAABIAAAAAAAAAABIAAAAAA..........................AAAAGAAAAAAAAAAAAAAAAGAAAAAAAAFAAAAAAAAAAAAAAAAKAAAAAAAAEAAEAAAAAAAAAACAACAAAAAAAAAABEAAAAAAAAAACIAAAAAAAAADAAGAAAAAAAAAAAAGAAMAAAABMDAAGAABIAAAABIAAGAAMDIAADOAGAGAABIAAAABIAAGAGAHMAAFBAHABEAAAAAAAAAACIAOAIKAAGCAGAAEAAAAAAAAAACAAGAEGAAAADAAAAAAAAAAAAAAAAAAMAAAAAADAAAAAAAAAAAAAAAAAAMAAA."
+set HP 48
+set vw 104
+set vh H
+jump chosen lessThan H 60
+set P ".AAAAACAAAAAAAAAAAAAAEAAAAAAAAAACIAAAAAAAAAAAABEAAAAAAABIAAGAGAAAAAAAAGAGAABIAAAABIAAGBBAAAAAAAAIIGAABIAAAAAAAAGCAIAGAAGABAEGAAAAAAAAAAACIGIIAGAAGABBGBEAAAAAAAAAACACAIAAAAAABAEAEAAAAAAAAAAAABBAAAAAAAAIIAAAAAAAAAAAAAAAGAAAAAAAAGAAAAAAAA......................................AAAAABIAAAAAAAAAAAABIAAAAAAAAAABEAAAAAAAAAAAACIAAAAAAAAAABAABAAAAAAAAIAAIAAAAAAAAAAAAAFAAAAAAAAKAAAAAAAAAAAAAMABIAAAAAAAABIADAAAAAAAAHAMABIAAGAAGAABIADAOAAAAAAPIBIBIAAGAAGAABIBIBPAAAAABEEBMAFAAAAAAAAKADICCIAAAABIIBIABAAAAAAAAIABIBBIAAAAAAAMAAAAAAAAAAAAAADAAAAAAAAAAMAAAAAAAAAAAAAADAAAAA."
+set HP 60
+set vw 104
+set vh H
+jump chosen lessThan H 72
+set P ".AAAAAACAAAAAAAAAAAAEAAAAAAAAAAAACIAAAAAAAAAABEAAAAAAAAABIAAGAGAAAAAAGAGAABIAAAAAABIAAGBBAAAAAAIIGAABIAAAAAAAAAAGCAIAGGABAEGAAAAAAAAAAAAACIGIIAGGABBGBEAAAAAAAAAAAACACAIAAAABAEAEAAAAAAAAAAAAAABBAAAAAAIIAAAAAAAAAAAAAAAAAGAAAAAAGAAAAAAAAA....................................................AAAAAAAAABEAAAACIAAAAAAAAAAAAAAAABMBBAAAAIIDIAAAAAAAAAAAAADCFABAAAAIAKEMAAAAAAAAAAAAJDABAIGGBAIAMJAAAAAAAAAAABAAAABAGGAIAAAAIAAAAAAAABIBAADJBAAAAIJMAAIBIAAAAAABIBAAABEAAAACIAAAIBIAAAAAAAAAJAAAAAA=AAAAAADAAAAAAAAAAAAMAAAAAA."
+set HP 72
+set vw 104
+set vh H
+jump chosen always
+n8:
+jump n9 notEqual want 9
+set NM "R-Pentomino\nGeneration "
+set MIN 12
+set P "IAAAAAAAAAAAAAAAAAAAAAAAABMAAAAAAAAAAAA.IAAAAAAAAAAAA."
+set HP 3
+set hx 1
+set hy 1
+jump chosen always
+n9:
+jump n10 notEqual want 10
+set NM "Eichel\nGeneration "
+set MIN 12
+set P "CAAAAAAAAAAAA.IAAAAAAAAAAAA.DAAAAAAAAAAAAAAAAAAAAAAAAH"
+set HP 3
+set hx 1
+set hy 1
+jump chosen always
+n10:
+set NM "Die-hard\nGeneration "
+set MIN 12
+set P "AAAAAAAAAAAAAAAAAAAAAAAAAEDAAAAAAAAAAAA.CAAAAAAAAAAAAAAAAAAAAAAAAO"
+set HP 3
+set hy 1
+chosen:
+set HINT ""
+set HINT2 ""
+set HINT3 ""
+jump enough greaterThanEq H MIN
+set HINT "\n[scarlet]Dieses Muster braucht mindestens "
+op idiv HINT2 MIN 12
+set HINT3 " Rechenprozessoren"
+op add ret @counter 1
+jump info always
+op sub want must 1
+jump main always
+enough:
+set must 0
+set last want
+set NAME NM
+# Verbaende stehen in jedem Weltviertel gleich: ein Viertel fuellt das Display nahtlos
+set hh H
+jump one equal zwei 0
+set vw 52
+jump one lessThan H 48
+op idiv hh H 2
+set vh hh
+one:
+op min vh vh H
+op sub top hh HP
+op idiv top top 2
+set want -1
+print "Muster wird geladen ..."
+printflush message1
+op add ret @counter 1
+jump info always
+# --- Bildschirm einrichten: groesste ganze Zellgroesse fuer den Ausschnitt, zentriert
+op idiv vs dw vw
+op idiv e dh vh
+op min vs vs e
+op mul e hx vs
+op add e e dw
+op idiv ax e 2
+op mul e hy vs
+op sub e dh e
+op idiv ay e 2
+# in zwei Stufen, ein einzelner Schritt geht nur bis 25
+op div e vs 2
+op add e e 0.01
+draw reset 0 0 0 0 0 0
+draw clear 10 10 14 0 0 0
+draw translate ax ay 0 0 0 0
+draw scale e e 0 0 0 0
+draw scale 2.01 2.01 0 0 0 0
+op idiv b H -2
+draw translate -52 b 0 0 0 0
+draw col %1c1e26ff 0 0 0 0 0
+draw rect 0 0 104 H 0 0
+drawflush display1
+# --- Zeilen entschluesseln und auf die Prozessoren verteilen
+set YE H
+set kal 0
+jump rows notEqual last 1
+set kal 1
+op idiv YE H 2
+read mb first "up"
+rows:
+set Y 0
+set j 0
+set b first
+row:
+set t0 0
+set t1 0
+jump rnd equal HP 0
+op mod e Y hh
+op sub e e top
+jump put lessThan e 0
+jump put greaterThanEq e HP
+jump cont notEqual e 0
+read c P 0
+set p 1
+cont:
+jump skip equal c 46
+op add ret @counter 1
+jump word always
+set t0 t
+jump skip equal c 46
+jump differ notEqual c 61
+set t1 t0
+skip:
+read c P p
+op add p p 1
+jump put always
+differ:
+op add ret @counter 1
+jump word always
+set t1 t
+jump put always
+word:
+set t 1
+char:
+op mul t t 16
+op add t t c
+op sub t t 65
+read c P p
+op add p p 1
+jump char lessThan t 4503599627370496
+op sub t t 4503599627370496
+set @counter ret
+# Kaleidoskop: 13 mal 4 Zellen wuerfeln, rechts gespiegelt
+kalr:
+set u 13
+set v 1
+kl:
+op rand e 64 0
+read c "AAAAAAAAAABBBBBBCCCCCCDDDEEEEEEFFFFGGGGHHIIIIIIJJJKKKKLLMMMNNOOP" e
+op sub c c 65
+op mul t0 t0 16
+op add t0 t0 c
+read c "AIEMCKGOBJFNDLHP" c
+op sub c c 65
+op mul c c v
+op add t1 t1 c
+op mul v v 16
+op sub u u 1
+jump kl greaterThan u 0
+jump put always
+rnd:
+jump kalr equal kal 1
+op rand a 4503599627370496 0
+op or a a u
+op rand u 4503599627370496 0
+op and t0 a u
+op rand a 4503599627370496 0
+op or a a u
+op rand u 4503599627370496 0
+op and t1 a u
+put:
+op mul q j 6
+set t t0
+op add ret @counter 1
+jump store always
+op add q q 3
+set t t1
+op add ret @counter 1
+jump store always
+jump nomir equal kal 0
+set sb b
+set b mb
+op sub q 69 q
+set t t0
+op add ret @counter 1
+jump store always
+op add q q 3
+set t t1
+op add ret @counter 1
+jump store always
+set b sb
+jump nomir lessThan j 11
+read mb mb "up"
+nomir:
+op add Y Y 1
+op add j j 1
+jump more lessThan j 12
+set j 0
+read b b "dn"
+more:
+jump row lessThan Y YE
+set gen -1
+set ch0 16777215
+set cmd 0
+op add next @tick TEMPO
+set ops 0
+jump adv always
+store:
+op add @counter @counter q
+write t b "D0"
+write 0 b "r0"
+jump stored always
+write t b "D1"
+write 0 b "r1"
+jump stored always
+write t b "D2"
+write 0 b "r2"
+jump stored always
+write t b "D3"
+write 0 b "r3"
+jump stored always
+write t b "D4"
+write 0 b "r4"
+jump stored always
+write t b "D5"
+write 0 b "r5"
+jump stored always
+write t b "D6"
+write 0 b "r6"
+jump stored always
+write t b "D7"
+write 0 b "r7"
+jump stored always
+write t b "D8"
+write 0 b "r8"
+jump stored always
+write t b "D9"
+write 0 b "r9"
+jump stored always
+write t b "D10"
+write 0 b "r10"
+jump stored always
+write t b "D11"
+write 0 b "r11"
+jump stored always
+write t b "D12"
+write 0 b "r12"
+jump stored always
+write t b "D13"
+write 0 b "r13"
+jump stored always
+write t b "D14"
+write 0 b "r14"
+jump stored always
+write t b "D15"
+write 0 b "r15"
+jump stored always
+write t b "D16"
+write 0 b "r16"
+jump stored always
+write t b "D17"
+write 0 b "r17"
+jump stored always
+write t b "D18"
+write 0 b "r18"
+jump stored always
+write t b "D19"
+write 0 b "r19"
+jump stored always
+write t b "D20"
+write 0 b "r20"
+jump stored always
+write t b "D21"
+write 0 b "r21"
+jump stored always
+write t b "D22"
+write 0 b "r22"
+jump stored always
+write t b "D23"
+write 0 b "r23"
+jump stored always
+stored:
+set @counter ret
