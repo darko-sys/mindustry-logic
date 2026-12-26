@@ -175,19 +175,103 @@ printflush message1
 jump main always
 """
 UMLAUTE = {"KUEHLUNG FUELLEN": "KÜHLUNG FÜLLEN", "FAEHRT": "FÄHRT", "LAEDT": "LÄDT", "STOERUNG": "STÖRUNG", "Waerme": "Wärme", "Notstarter laedt": "Notstarter lädt", "Aussennetz: ": "Außennetz: "}
-def code():
+# Zusaetze fuer die Variante mit Projektor: (vor dieser Stelle im Code, einzufuegender Text)
+PROJEKTOR = [
+    ("op div r r resK\n", """sensor phasen projector1 @phase-fabric
+sensor tempo reactor1 @timescale
+# --- Abgabe und freie Leistung: der Reaktor erzeugt 7800/s mal Waerme hoch 5 mal Tempo
+# Im Inselnetz meldet das Spiel davon nur, was nicht ueber Dioden abfliesst; der Unterschied ist die Abgabe
+sensor nin battery1 @powerNetIn
+sensor nout battery1 @powerNetOut
+op pow p warm 5
+op mul p p 7800
+op mul p p tempo
+op sub x p nin
+op max x x 0.4
+# Diodenstrom schwankt mit der Bildrate um den wahren Wert, deshalb Mittel ueber den Logarithmus
+op log x x 0
+op sub x x lg
+op mul k x xalt
+set xalt x
+op add gross gross 1
+op abs y x
+jump klein lessThan k 0
+jump klein lessThan y 0.3
+# drei Durchlaeufe deutlich auf derselben Seite: echte Aenderung, sofort uebernehmen
+jump begrenzt lessThan gross 3
+op add lg lg x
+klein:
+set gross 0
+begrenzt:
+op max x x -0.4
+op min x x 0.4
+op mul x x 0.12
+op add lg lg x
+op pow abgabe 2.718281828 lg
+op sub maxi p nout
+op max maxi maxi 0
+op min abgabe abgabe maxi
+op sub frei maxi abgabe
+"""),
+    ("control enabled diode3 d3 0 0 0\n", """# --- Projektor: nur an, wenn der Reaktor laeuft oder startet, sonst verbraucht er unnoetig Phasengewebe
+op greaterThan x phase 1
+control enabled projector1 x 0 0 0
+"""),
+    ("jump ohnetext equal rtg 0\n", """op mul tempo tempo 100
+op round tempo tempo
+# erst ab Phase 5 geht Strom nach aussen
+jump keineabgabe notEqual phase 5
+op round x abgabe 0
+print "\\n[accent]Abgabe: "
+print x
+op round x frei 0
+print "/s\\nNoch frei: "
+print x
+print "/s[]"
+keineabgabe:
+print "\\nTempo: "
+print tempo
+print " %"
+# ohne Projektor (geloescht oder zerstoert) laeuft alles normal weiter
+jump keinprojektor strictEqual phasen null
+jump phasefehlt equal phasen 0
+print "\\nPhasengewebe: "
+print phasen
+jump phaseda always
+phasefehlt:
+print "\\n[scarlet]PHASENGEWEBE FEHLT[]"
+jump phaseda always
+keinprojektor:
+print "\\n[lightgray]Kein Projektor[]"
+phaseda:
+"""),
+]
+def code(proj=0):
     s = CODE.strip()
+    if proj:
+        for vor, neu in PROJEKTOR: assert s.count(vor) == 1, vor; s = s.replace(vor, neu + vor)
+        a, b = s.index("set seit @second\n# --- 4:"), s.index("set phase 5\n")   # Abgabe, sobald die Reserve voll ist, ohne Beobachtungszeit
+        s = s[:a] + """# --- 4: Reserve wieder fuellen, damit der naechste Notstart gesichert ist
+laden:
+set text "[yellow]LAEDT DIE RESERVE"
+set reaktor 1
+set d1 0
+set d3 0
+jump stoerung lessThan warm 0.9
+jump stellen lessThan r 0.95
+""" + s[b:]
     for a, b in UMLAUTE.items(): s = s.replace(a, b)
     return s, sum(not l.startswith('#') and not l.endswith(':') for l in s.split('\n'))
 
-SIZE = {"impact-reactor": 4, "vault": 3, "battery-large": 3, "cryofluid-mixer": 2, "water-extractor": 2, "rtg-generator": 2, "container": 2}
+SIZE = {"impact-reactor": 4, "vault": 3, "battery-large": 3, "cryofluid-mixer": 2, "water-extractor": 2, "rtg-generator": 2, "container": 2, "overdrive-projector": 2}
 def cells(b):
     n = SIZE.get(b[0], 1); o = (n - 1) // 2
     return [(b[1] - o + i, b[2] - o + j) for i in range(n) for j in range(n)]
 
 CREDITS = "[red]Schlagreaktor-Insel 1.1\n[stat]261225\nby [royal]Darko[]\n[lightgray]© 2026 Darko\nmit Claude Code[]\n\nLinke Brücke: Sprengmischung\nRechte Brücke: Titan\nUntere Brücke: Thorium"
+CREDITS_PROJEKTOR = CREDITS.replace("Insel 1.1", "Insel mit Projektor 1.1").replace("261225", "261226") + "\nBrücke am rechten Rand: Phasengewebe"
 ITEM = {"blast-compound": 14, "titanium": 6, "thorium": 7}
-def layout(ring):
+def layout(ring, proj=0):
     inner = [("impact-reactor", 1, 1, 0, None), ("vault", 2, 6, 0, None),
              ("unloader", 2, 4, 0, (0, ITEM["blast-compound"])), ("unloader", 0, 6, 0, (0, ITEM["titanium"])), ("unloader", 4, 5, 0, (0, ITEM["titanium"])),
              ("cryofluid-mixer", -1, 4, 0, None), ("cryofluid-mixer", 4, 3, 0, None),
@@ -195,7 +279,7 @@ def layout(ring):
              ("battery", -3, 3, 0, None), ("battery", 5, 2, 0, None), ("battery", 6, 2, 0, None)]
     inner += [("battery", x, -1, 0, None) for x in range(6)]
     inner += [("battery-large", x, -4, 0, None) for x in (-2, 1, 4)]
-    inner += [("diode", 0, -2, 1, None), ("diode", 1, -2, 3, None), ("switch", 2, -2, 0, True), ("message", 4, -2, 0, ""), ("message", 5, -2, 0, CREDITS),
+    inner += [("diode", 0, -2, 1, None), ("diode", 1, -2, 3, None), ("switch", 2, -2, 0, True), ("message", 4, -2, 0, ""), ("message", 5, -2, 0, CREDITS_PROJEKTOR if proj else CREDITS),
               ("bridge-conveyor", 1, 8, 0, None), ("bridge-conveyor", 3, 8, 0, None)]
     # Notstarter: zwei RTG an der Reserve, Thoriumlager dazwischen
     inner += [("rtg-generator", -2, -7, 0, None), ("unloader", 0, -6, 0, (0, ITEM["thorium"])), ("container", 1, -7, 0, None), ("unloader", 3, -6, 0, (0, ITEM["thorium"])),
@@ -204,7 +288,10 @@ def layout(ring):
     outer += [("bridge-conveyor", 1, 10, 0, ("ziel", 0, -2)), ("bridge-conveyor", 3, 10, 0, ("ziel", 0, -2)), ("bridge-conveyor", 3, -9, 0, ("ziel", 0, 2))]
     links = [("reactor1", 1, 1), ("battery1", 2, -1), ("battery2", 1, -4), ("battery3", 7, -2), ("diode1", 0, -2), ("diode2", 1, -2), ("diode3", 6, -1),
              ("switch1", 2, -2), ("message1", 4, -2), ("vault1", 2, 6), ("generator1", -2, -7), ("generator2", 4, -7), ("container1", 1, -7)]
-    proc = ("micro-processor", 3, -2, 0, processor(code()[0], [(n, x - 3, y + 2) for n, x, y in links])); inner.append(proc)
+    if proj:   # liegt direkt an Reaktor und Insel-Batterien und haengt so ohne Knoten am Inselnetz
+        inner += [("overdrive-projector", 4, 0, 0, None), ("bridge-conveyor", 6, 1, 0, None)]
+        outer += [("bridge-conveyor", 8, 1, 0, ("ziel", -2, 0))]; links.append(("projector1", 4, 0))
+    proc = ("micro-processor", 3, -2, 0, processor(code(proj)[0], [(n, x - 3, y + 2) for n, x, y in links])); inner.append(proc)
     full = {}
     for b in inner + outer:
         for c in cells(b):
@@ -248,12 +335,16 @@ def pack(title, desc, blocks):
     for k, x, y, r, c in blocks: out += bytes([kinds.index(k)]) + struct.pack('>i', ((x - mx) << 16) | (y - my)) + cfg(c) + bytes([r])
     return b'msch\x01' + zlib.compress(out, 9), w, h
 
+INFO = "Eigenes Stromnetz mit Notstart-Reserve und Thorium-Notstarter. Gibt erst Strom ab, wenn der Reaktor stabil läuft."
+WAND, OHNE = " Die Plastaniumwände verhindern, dass sich fremde Stromknoten mit der Insel verbinden.", " Ohne Schutzwand. Nur bauen, wo kein fremder Stromknoten in Reichweite ist."
+MEHR = " Der Beschleunigungs-Projektor bringt mit Phasengewebe mehr als doppelt so viel Strom und verbraucht 2,25-mal so viel Material."
 if __name__ == '__main__':
-    out = 'output'; os.makedirs(out, exist_ok=True); s, n = code(); print(n, "Befehle"); open(f'{out}/Schlagreaktor_Insel.mlog', 'w', encoding='utf8', newline='\n').write(s + '\n')
-    for f, title, ring, d in (("Schlagreaktor_Insel", "Schlagreaktor-Insel", 1, "Eigenes Stromnetz mit Notstart-Reserve und Thorium-Notstarter. Gibt erst Strom ab, wenn der Reaktor stabil läuft. Die Plastaniumwände verhindern, dass sich fremde Stromknoten mit der Insel verbinden."),
-                              ("Schlagreaktor_Insel_ohne_Wand", "Schlagreaktor-Insel ohne Wand", 0, "Wie die Schlagreaktor-Insel, aber ohne Schutzwand. Nur bauen, wo kein fremder Stromknoten in Reichweite ist.")):
-        bl = layout(ring); m, w, h = pack(title, d, bl); open(f'{out}/{f}.msch', 'wb').write(m); open(f'{out}/{f}.txt', 'w').write(base64.b64encode(m).decode())
-        print(f, f'{w}x{h}', len(bl), 'Blöcke,', sum(b[0] == 'plastanium-wall' for b in bl), 'Wände')
-        if ring:
-            g = {c: b[0][0].upper() if b[0] != 'plastanium-wall' else '#' for b in bl for c in cells(b)}; xs = [x for x, _ in g]; ys = [y for _, y in g]
-            for y in range(max(ys), min(ys) - 1, -1): print('%4d ' % y + ''.join(g.get((x, y), '.') for x in range(min(xs), max(xs) + 1)))
+    for out, stem, name, proj in (('output', 'Schlagreaktor_Insel', 'Schlagreaktor-Insel', 0), ('output', 'Schlagreaktor_Insel_Projektor', 'Schlagreaktor-Insel mit Projektor', 1)):
+        os.makedirs(out, exist_ok=True); s, n = code(proj); print(name, n, "Befehle"); open(f'{out}/{stem}.mlog', 'w', encoding='utf8', newline='\n').write(s + '\n')
+        for f, title, ring in ((stem, name, 1), (stem + "_ohne_Wand", name + (", ohne Wand" if proj else " ohne Wand"), 0)):
+            d = INFO + MEHR + (WAND if ring else OHNE) if proj else INFO + WAND if ring else "Wie die Schlagreaktor-Insel, aber ohne Schutzwand. Nur bauen, wo kein fremder Stromknoten in Reichweite ist."
+            bl = layout(ring, proj); m, w, h = pack(title, d, bl); open(f'{out}/{f}.msch', 'wb').write(m); open(f'{out}/{f}.txt', 'w').write(base64.b64encode(m).decode())
+            print(f, f'{w}x{h}', len(bl), 'Blöcke,', sum(b[0] == 'plastanium-wall' for b in bl), 'Wände')
+            if ring:
+                g = {c: b[0][0].upper() if b[0] != 'plastanium-wall' else '#' for b in bl for c in cells(b)}; xs = [x for x, _ in g]; ys = [y for _, y in g]
+                for y in range(max(ys), min(ys) - 1, -1): print('%4d ' % y + ''.join(g.get((x, y), '.') for x in range(min(xs), max(xs) + 1)))
