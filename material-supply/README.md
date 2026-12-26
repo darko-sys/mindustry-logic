@@ -72,4 +72,4 @@ In both versions a building that needs two items gets two targets.
 
 [German guide](docs/ANLEITUNG.md)
 
-Tested with the classes of build 28082 in a simulated world, version 2 not yet in a running game.
+Tested with the classes of build 28082 in a simulated world, version 2 also briefly in a running game.
