@@ -1,0 +1,230 @@
+# Schlagreaktor-Insel by Darko: eigenes Stromnetz, gibt erst Strom ab, wenn der Reaktor stabil laeuft
+# battery1 = Insel, battery2 = Reserve (Notstart), battery3 = Aussennetz
+# diode1 Reserve > Insel, diode2 Insel > Reserve, diode3 Insel > Aussennetz
+# Die vierte Diode (Aussennetz > Reserve) laeuft immer und braucht keinen Prozessor
+set START 0.4
+set ABBRUCH 0.02
+# Bis zu diesem Stand laedt der Notstarter die Reserve, muss ueber START liegen
+set NOTSTART 0.5
+set phase 1
+main:
+sensor an switch1 @enabled
+sensor warm reactor1 @heat
+sensor kryo reactor1 @cryofluid
+sensor stab reactor1 @blast-compound
+sensor blast vault1 @blast-compound
+sensor titan vault1 @titanium
+sensor thor container1 @thorium
+sensor vorrat generator1 @thorium
+sensor inselK battery1 @powerNetCapacity
+sensor r battery2 @powerNetStored
+sensor resK battery2 @powerNetCapacity
+sensor e battery3 @powerNetStored
+sensor netzK battery3 @powerNetCapacity
+sensor phasen projector1 @phase-fabric
+sensor tempo reactor1 @timescale
+# --- Abgabe und freie Leistung: der Reaktor erzeugt 7800/s mal Wärme hoch 5 mal Tempo
+# Im Inselnetz meldet das Spiel davon nur, was nicht ueber Dioden abfliesst; der Unterschied ist die Abgabe
+sensor nin battery1 @powerNetIn
+sensor nout battery1 @powerNetOut
+op pow p warm 5
+op mul p p 7800
+op mul p p tempo
+op sub x p nin
+op max x x 0.4
+# Diodenstrom schwankt mit der Bildrate um den wahren Wert, deshalb Mittel ueber den Logarithmus
+op log x x 0
+op sub x x lg
+op mul k x xalt
+set xalt x
+op add gross gross 1
+op abs y x
+jump klein lessThan k 0
+jump klein lessThan y 0.3
+# drei Durchlaeufe deutlich auf derselben Seite: echte Aenderung, sofort uebernehmen
+jump begrenzt lessThan gross 3
+op add lg lg x
+klein:
+set gross 0
+begrenzt:
+op max x x -0.4
+op min x x 0.4
+op mul x x 0.12
+op add lg lg x
+op pow abgabe 2.718281828 lg
+op sub maxi p nout
+op max maxi maxi 0
+op min abgabe abgabe maxi
+op sub frei maxi abgabe
+op div r r resK
+op div e e netzK
+# --- gleiche Kapazitaet heisst: zwei der drei Netze sind verbunden
+set fehler 0
+jump kurz equal inselK resK
+jump kurz equal inselK netzK
+jump kurz equal resK netzK
+jump getrennt always
+kurz:
+set fehler 1
+getrennt:
+jump aus equal an 0
+op add @counter @counter phase
+jump warten always
+jump warten always
+jump kuehlen always
+jump heizen always
+jump laden always
+jump stabil always
+aus:
+set phase 0
+set text "[lightgray]AUS (Schalter)"
+set reaktor 0
+set d1 0
+set d3 0
+jump stellen always
+# --- 1: Material und Reserve muessen fuer einen ganzen Start reichen
+warten:
+set phase 1
+jump uebernehmen greaterThan warm 0.8
+set text "[scarlet]WARTET auf Material oder Reserve"
+set reaktor 0
+set d1 0
+set d3 0
+jump stellen lessThan blast 20
+jump stellen lessThan titan 20
+jump stellen lessThan r START
+set phase 2
+# --- 2: erst Kryofluessigkeit, der Reaktor bleibt so lange aus
+kuehlen:
+set text "[sky]KÜHLUNG FÜLLEN"
+set reaktor 0
+set d1 1
+set d3 0
+jump abbruch lessThan titan 1
+jump abbruch lessThan r ABBRUCH
+jump stellen lessThan kryo 70
+jump stellen lessThan stab 2
+set phase 3
+# --- 3: hochfahren aus der Reserve
+heizen:
+set text "[orange]FÄHRT HOCH"
+set reaktor 1
+set d1 1
+set d3 0
+jump abbruch lessThan stab 1
+jump abbruch lessThan kryo 1
+jump weiter greaterThan warm 0.6
+jump abbruch lessThan r ABBRUCH
+weiter:
+jump stellen lessThan warm 0.95
+# --- auch hier geht es weiter, wenn der Prozessor neu gebaut wurde und der Reaktor noch laeuft
+uebernehmen:
+set phase 4
+# --- 4: Reserve wieder fuellen, damit der naechste Notstart gesichert ist
+laden:
+set text "[yellow]LÄDT DIE RESERVE"
+set reaktor 1
+set d1 0
+set d3 0
+jump stoerung lessThan warm 0.9
+jump stellen lessThan r 0.95
+set phase 5
+# --- 5: stabil, Strom geht nach aussen
+stabil:
+set text "[green]STABIL, gibt Strom ab"
+set reaktor 1
+set d1 0
+set d3 1
+jump stellen greaterThanEq warm 0.9
+stoerung:
+set phase 3
+set text "[orange]STÖRUNG, Netz getrennt"
+set d1 1
+set d3 0
+jump stellen always
+# --- Start abgebrochen: aus, im naechsten Durchlauf wird neu geprueft
+abbruch:
+set phase 1
+set text "[scarlet]START ABGEBROCHEN"
+set reaktor 0
+set d1 0
+set d3 0
+stellen:
+# --- Notstarter (RTG): nur wenn der Reaktor steht, die Reserve leer ist und das Aussennetz nicht laden kann
+set rtg 0
+jump ohnertg equal phase 0
+jump ohnertg greaterThan phase 3
+jump ohnertg greaterThanEq r NOTSTART
+op add x r 0.02
+jump ohnertg greaterThan e x
+set rtg 1
+ohnertg:
+control enabled generator1 rtg 0 0 0
+control enabled generator2 rtg 0 0 0
+# --- Projektor: nur an, wenn der Reaktor laeuft oder startet, sonst verbraucht er unnoetig Phasengewebe
+op greaterThan x phase 1
+control enabled projector1 x 0 0 0
+control enabled diode3 d3 0 0 0
+control enabled diode1 d1 0 0 0
+control enabled diode2 1 0 0 0
+control enabled reactor1 reaktor 0 0 0
+# --- Anzeige
+print "[red]SCHLAGREAKTOR-INSEL[]\n"
+print text
+op mul warm warm 100
+op floor warm warm
+op mul r r 100
+op floor r r
+op mul e e 100
+op floor e e
+print "[]\nWärme: "
+print warm
+print " %\nReserve: "
+print r
+print " %\nAußennetz: "
+print e
+print " %\nSprengmischung: "
+print blast
+print "\nTitan: "
+print titan
+print "\nThorium: "
+print thor
+op mul tempo tempo 100
+op round tempo tempo
+# erst ab Phase 5 geht Strom nach aussen
+jump keineabgabe notEqual phase 5
+op round x abgabe 0
+print "\n[accent]Abgabe: "
+print x
+op round x frei 0
+print "/s\nNoch frei: "
+print x
+print "/s[]"
+keineabgabe:
+print "\nTempo: "
+print tempo
+print " %"
+# ohne Projektor (geloescht oder zerstoert) laeuft alles normal weiter
+jump keinprojektor strictEqual phasen null
+jump phasefehlt equal phasen 0
+print "\nPhasengewebe: "
+print phasen
+jump phaseda always
+phasefehlt:
+print "\n[scarlet]PHASENGEWEBE FEHLT[]"
+jump phaseda always
+keinprojektor:
+print "\n[lightgray]Kein Projektor[]"
+phaseda:
+jump ohnetext equal rtg 0
+set x "\n[yellow]Notstarter lädt die Reserve[]"
+jump mittext greaterThan vorrat 0
+set x "\n[scarlet]NOTSTARTER OHNE THORIUM[]"
+mittext:
+print x
+ohnetext:
+jump ende equal fehler 0
+print "\n[scarlet]NETZE VERBUNDEN! Fremde Leitung zur Insel trennen"
+ende:
+printflush message1
+jump main always
