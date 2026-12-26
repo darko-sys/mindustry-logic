@@ -11,3 +11,4 @@ My collection of mindustry logic schemes, some useful, some funny, some I wrote 
 | [Storage Control, the 2021 original](storage-control/archive-2021/) | Written by hand, processor only |
 | [Impact reactor island](impact-reactor-island/) | Impact reactor with its own power network. Survives a collapse of the grid and can start without any power left. With an optional overdrive projector for more than twice the output |
 | [Power meter](power-meter/) | Battery level, inflow, demand, remaining time and history of a power network on a large display |
+| [Material Supply](material-supply/) | Flares carry items from the core to up to 24 targets. Two versions: one flare per target, or a few flares shared by all |
