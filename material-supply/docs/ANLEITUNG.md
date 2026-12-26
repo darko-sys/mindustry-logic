@@ -39,4 +39,4 @@ Nach einem Kernausbau den Schalter einmal betätigen, er setzt das Programm zur�
 
 In beiden Versionen bekommt ein Gebäude, das zwei Items braucht, zwei Ziele.
 
-Geprüft mit den Klassen von Build 28082 in einer simulierten Welt, Version 2 noch nicht in einem laufenden Spiel.
+Geprüft mit den Klassen von Build 28082 in einer simulierten Welt, Version 2 auch kurz im laufenden Spiel.
