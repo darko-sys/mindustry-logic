@@ -6,7 +6,7 @@ Flares carry items from the core to fixed targets, for example silicon and phase
 |---|---|---|
 | Idea | Every flare has its own target | A target that runs low takes any free flare |
 | Strong at | High, steady demand: a loaded flare is always waiting at the target | Many targets with few flares, losses, changes |
-| Flares for 11 targets | 11 | 4 |
+| Flares for 11 targets | 11 | 3 |
 | Made by | Darko, November 2023 | Darko, together with Claude Code, December 2026 |
 
 ## Schematics
@@ -27,9 +27,11 @@ How much of the time a target was without its item, with 11 targets, 35 to 127 t
 | 1 item every 5 s, like an overdrive dome | 4 | 64 % | 0 % |
 | | 8 | 27 % | 0 % |
 | | 11 | 0 % | 0 % |
-| 1 item every 2 s | 4 | 64 % | 27 % |
-| | 8 | 27 % | 2.2 % |
-| | 11 | **0 %** | 1.9 % |
+| 1 item every 2 s | 4 | 64 % | 11 % |
+| | 8 | 27 % | 0.3 % |
+| | 11 | **0 %** | 0.4 % |
+
+With 3 flares, version 2 has no gaps at one item every 5 s either.
 
 | Situation | Version 1 | Version 2 |
 |---|---|---|
@@ -57,6 +59,9 @@ The switch resets the program. `Delivery` uses a micro processor, `ddelivery` a 
 | `set KEEP 100` | This much of every item stays in the core |
 | `set FILL 0.6` | A target is refilled when it drops below 60 % of its capacity |
 
+- A flare loads what is missing at the target, plus 2 items for its use during the flight. Leftovers go on to the next target if they cover at least half of what it needs. Otherwise the flare refills at the core first. It does not wait at a target with less than 3 items.
+- At very high demand the processor is the limit, not the distance. Build the schematic twice and split the targets, or use a hyper processor (needs cryofluid). A micro processor is too slow for version 2.
+- A single distant target with very high demand can be entered in two slots, then two flares serve it. For all other targets this makes things worse.
 - The switch releases all units of this type that no other processor is controlling. Use it if they still carry the flag of another program, such as version 1.
 - Several of these processors can share the same flares.
 - If there is no building at a target, the message block says so. The program looks again every 20 seconds.

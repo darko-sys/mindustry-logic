@@ -521,12 +521,14 @@ printflush message1
 jump main always
 # ===== one target: x y item, u = its unit, b = its building, pause = do not try before
 serve:
-op greaterThan d pause 0
-op add gone gone d
+jump there lessThanEq pause 0
+op add gone gone 1
+there:
 sensor d u @dead
 jump idle notEqual d 0
 sensor f u @flag
-jump work equal f want
+op floor d f 0
+jump work equal d want
 # --- no unit: does the target need something?
 idle:
 set u null
@@ -553,7 +555,23 @@ set u free
 set free null
 set turn want
 ubind u
-ucontrol flag want 0 0 0 0
+# --- cargo of the last flight: enough for half of what is missing? Otherwise refill at the core first (flag + 0.5)
+set f want
+sensor n u @totalItems
+sensor cargo u @firstItem
+jump mark equal n 0
+jump mark notEqual cargo item
+sensor stock b item
+sensor cap b @itemCapacity
+op max cap cap 10
+op sub cap cap stock
+sensor d u @itemCapacity
+op min cap cap d
+op div cap cap 2
+jump mark greaterThanEq n cap
+op add f want 0.5
+mark:
+ucontrol flag f 0 0 0 0
 jump work always
 nofree:
 op add wait wait 1
@@ -565,14 +583,16 @@ ubind u
 sensor n u @totalItems
 sensor cargo u @firstItem
 jump load equal n 0
+jump load notEqual f want
 jump deliver equal cargo item
 load:
 ulocate building core false @copper cx cy found core
 jump return equal core null
-ucontrol approach cx cy 4 0 0
-ucontrol within cx cy 6 near 0
+ucontrol approach cx cy 3 0 0
+ucontrol within cx cy 7 near 0
 jump return equal near 0
 jump fetch equal n 0
+jump fetch equal cargo item
 # --- wrong cargo goes back into the core, or away if the core is full
 ucontrol itemDrop core n 0 0 0
 sensor s core cargo
@@ -580,25 +600,39 @@ sensor cap core @itemCapacity
 jump return lessThan s cap
 ucontrol itemDrop @air n 0 0 0
 jump return always
-# --- take only what fits into the target
+# --- take what is missing in the target, plus 2 for its use during the flight
 fetch:
-set n 999
+set have n
+sensor room u @itemCapacity
+set n room
 sensor d b @dead
 jump amount notEqual d 0
 sensor stock b item
 sensor cap b @itemCapacity
 op max cap cap 10
 op sub n cap stock
+op add n n 2
+op min n n room
 amount:
+op sub n n have
 sensor s core item
 op sub s s KEEP
 op min n n s
-jump done lessThanEq n 0
+jump take2 greaterThan n 0
+jump done equal have 0
+ucontrol flag want 0 0 0 0
+jump return always
+# --- loaded: fly at once, not one pass later
+take2:
 ucontrol itemTake core item n 0 0
+sensor n u @totalItems
+jump return lessThanEq n have
+ucontrol flag want 0 0 0 0
+ucontrol approach x y 2 0 0
 jump return always
 deliver:
-ucontrol approach x y 3 0 0
-ucontrol within x y 5 near 0
+ucontrol approach x y 2 0 0
+ucontrol within x y 6 near 0
 jump return equal near 0
 ucontrol getBlock x y type b floor
 jump found notEqual b null
@@ -611,7 +645,9 @@ ucontrol itemDrop b n 0 0 0
 sensor n u @totalItems
 sensor stock b item
 sensor cap b @itemCapacity
+# --- rest: do not wait with less than 3
 jump empty equal n 0
+jump done lessThan n 3
 jump return lessThan stock cap
 jump done always
 # --- keep the unit if the target needs more and nobody else waits
