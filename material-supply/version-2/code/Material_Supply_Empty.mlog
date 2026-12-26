@@ -1,0 +1,630 @@
+# Material Supply 2 by Darko: units carry items from the core to the targets below
+# Links: message1 (status), switch1 (release all units that no other processor controls)
+# UNIT: who flies. KEEP: this much of every item stays in the core. FILL: refill a target below this share of its capacity
+set UNIT @flare
+set KEEP 100
+set FILL 0.6
+# --- targets: position and item, ore 0 = slot not used. Two items for one building = two slots
+set dest1_x 0
+set dest1_y 0
+set ore1 0
+set dest2_x 0
+set dest2_y 0
+set ore2 0
+set dest3_x 0
+set dest3_y 0
+set ore3 0
+set dest4_x 0
+set dest4_y 0
+set ore4 0
+set dest5_x 0
+set dest5_y 0
+set ore5 0
+set dest6_x 0
+set dest6_y 0
+set ore6 0
+set dest7_x 0
+set dest7_y 0
+set ore7 0
+set dest8_x 0
+set dest8_y 0
+set ore8 0
+set dest9_x 0
+set dest9_y 0
+set ore9 0
+set dest10_x 0
+set dest10_y 0
+set ore10 0
+set dest11_x 0
+set dest11_y 0
+set ore11 0
+set dest12_x 0
+set dest12_y 0
+set ore12 0
+set dest13_x 0
+set dest13_y 0
+set ore13 0
+set dest14_x 0
+set dest14_y 0
+set ore14 0
+set dest15_x 0
+set dest15_y 0
+set ore15 0
+set dest16_x 0
+set dest16_y 0
+set ore16 0
+set dest17_x 0
+set dest17_y 0
+set ore17 0
+set dest18_x 0
+set dest18_y 0
+set ore18 0
+set dest19_x 0
+set dest19_y 0
+set ore19 0
+set dest20_x 0
+set dest20_y 0
+set ore20 0
+set dest21_x 0
+set dest21_y 0
+set ore21 0
+set dest22_x 0
+set dest22_y 0
+set ore22 0
+set dest23_x 0
+set dest23_y 0
+set ore23 0
+set dest24_x 0
+set dest24_y 0
+set ore24 0
+# --- flags of this processor: base + slot, different for every processor
+op mul base @thisx 1000
+op add base base @thisy
+op mul base base 100
+op add base base 1000000
+op add top base 99
+set all 0
+# --- release own units (start, loaded save) or all units (switch)
+init:
+set probe null
+ubind UNIT
+jump status equal @unit null
+set probe @unit
+release:
+sensor f @unit @flag
+jump free1 equal all 1
+jump next1 lessThan f base
+jump next1 greaterThan f top
+jump free2 always
+free1:
+sensor c @unit @controller
+jump free2 equal c @unit
+jump next1 notEqual c @this
+free2:
+ucontrol flag 0 0 0 0 0
+next1:
+ubind UNIT
+jump release notEqual @unit probe
+set all 0
+control enabled switch1 0 0 0 0
+# --- main loop: probe is lost when a save is loaded, like all units in variables
+main:
+jump init equal probe null
+sensor all switch1 @enabled
+jump init equal all 1
+set busy 0
+set waited wait
+set wait 0
+set low 0
+set gone 0
+jump slots equal ask 0
+# --- a target needs a unit: look for one with flag 0, 10 per pass
+set ask 0
+sensor d free @dead
+sensor f free @flag
+op or d d f
+jump locate equal d 0
+set free null
+set i 0
+scan:
+ubind UNIT
+jump init equal @unit null
+sensor f @unit @flag
+jump next2 notEqual f 0
+sensor c @unit @controlled
+jump next2 equal c @ctrlPlayer
+sensor c @unit @controller
+jump take equal c @unit
+jump take equal c @this
+next2:
+op add i i 1
+jump scan lessThan i 10
+jump locate always
+take:
+set free @unit
+locate:
+ulocate building core false @copper cx cy found core
+slots:
+# slot 1
+jump slot2 equal ore1 0
+set x dest1_x
+set y dest1_y
+set item ore1
+set u u1
+set b b1
+set pause p1
+op add want base 1
+op add back @counter 1
+jump serve always
+set u1 u
+set b1 b
+set p1 pause
+slot2:
+# slot 2
+jump slot3 equal ore2 0
+set x dest2_x
+set y dest2_y
+set item ore2
+set u u2
+set b b2
+set pause p2
+op add want base 2
+op add back @counter 1
+jump serve always
+set u2 u
+set b2 b
+set p2 pause
+slot3:
+# slot 3
+jump slot4 equal ore3 0
+set x dest3_x
+set y dest3_y
+set item ore3
+set u u3
+set b b3
+set pause p3
+op add want base 3
+op add back @counter 1
+jump serve always
+set u3 u
+set b3 b
+set p3 pause
+slot4:
+# slot 4
+jump slot5 equal ore4 0
+set x dest4_x
+set y dest4_y
+set item ore4
+set u u4
+set b b4
+set pause p4
+op add want base 4
+op add back @counter 1
+jump serve always
+set u4 u
+set b4 b
+set p4 pause
+slot5:
+# slot 5
+jump slot6 equal ore5 0
+set x dest5_x
+set y dest5_y
+set item ore5
+set u u5
+set b b5
+set pause p5
+op add want base 5
+op add back @counter 1
+jump serve always
+set u5 u
+set b5 b
+set p5 pause
+slot6:
+# slot 6
+jump slot7 equal ore6 0
+set x dest6_x
+set y dest6_y
+set item ore6
+set u u6
+set b b6
+set pause p6
+op add want base 6
+op add back @counter 1
+jump serve always
+set u6 u
+set b6 b
+set p6 pause
+slot7:
+# slot 7
+jump slot8 equal ore7 0
+set x dest7_x
+set y dest7_y
+set item ore7
+set u u7
+set b b7
+set pause p7
+op add want base 7
+op add back @counter 1
+jump serve always
+set u7 u
+set b7 b
+set p7 pause
+slot8:
+# slot 8
+jump slot9 equal ore8 0
+set x dest8_x
+set y dest8_y
+set item ore8
+set u u8
+set b b8
+set pause p8
+op add want base 8
+op add back @counter 1
+jump serve always
+set u8 u
+set b8 b
+set p8 pause
+slot9:
+# slot 9
+jump slot10 equal ore9 0
+set x dest9_x
+set y dest9_y
+set item ore9
+set u u9
+set b b9
+set pause p9
+op add want base 9
+op add back @counter 1
+jump serve always
+set u9 u
+set b9 b
+set p9 pause
+slot10:
+# slot 10
+jump slot11 equal ore10 0
+set x dest10_x
+set y dest10_y
+set item ore10
+set u u10
+set b b10
+set pause p10
+op add want base 10
+op add back @counter 1
+jump serve always
+set u10 u
+set b10 b
+set p10 pause
+slot11:
+# slot 11
+jump slot12 equal ore11 0
+set x dest11_x
+set y dest11_y
+set item ore11
+set u u11
+set b b11
+set pause p11
+op add want base 11
+op add back @counter 1
+jump serve always
+set u11 u
+set b11 b
+set p11 pause
+slot12:
+# slot 12
+jump slot13 equal ore12 0
+set x dest12_x
+set y dest12_y
+set item ore12
+set u u12
+set b b12
+set pause p12
+op add want base 12
+op add back @counter 1
+jump serve always
+set u12 u
+set b12 b
+set p12 pause
+slot13:
+# slot 13
+jump slot14 equal ore13 0
+set x dest13_x
+set y dest13_y
+set item ore13
+set u u13
+set b b13
+set pause p13
+op add want base 13
+op add back @counter 1
+jump serve always
+set u13 u
+set b13 b
+set p13 pause
+slot14:
+# slot 14
+jump slot15 equal ore14 0
+set x dest14_x
+set y dest14_y
+set item ore14
+set u u14
+set b b14
+set pause p14
+op add want base 14
+op add back @counter 1
+jump serve always
+set u14 u
+set b14 b
+set p14 pause
+slot15:
+# slot 15
+jump slot16 equal ore15 0
+set x dest15_x
+set y dest15_y
+set item ore15
+set u u15
+set b b15
+set pause p15
+op add want base 15
+op add back @counter 1
+jump serve always
+set u15 u
+set b15 b
+set p15 pause
+slot16:
+# slot 16
+jump slot17 equal ore16 0
+set x dest16_x
+set y dest16_y
+set item ore16
+set u u16
+set b b16
+set pause p16
+op add want base 16
+op add back @counter 1
+jump serve always
+set u16 u
+set b16 b
+set p16 pause
+slot17:
+# slot 17
+jump slot18 equal ore17 0
+set x dest17_x
+set y dest17_y
+set item ore17
+set u u17
+set b b17
+set pause p17
+op add want base 17
+op add back @counter 1
+jump serve always
+set u17 u
+set b17 b
+set p17 pause
+slot18:
+# slot 18
+jump slot19 equal ore18 0
+set x dest18_x
+set y dest18_y
+set item ore18
+set u u18
+set b b18
+set pause p18
+op add want base 18
+op add back @counter 1
+jump serve always
+set u18 u
+set b18 b
+set p18 pause
+slot19:
+# slot 19
+jump slot20 equal ore19 0
+set x dest19_x
+set y dest19_y
+set item ore19
+set u u19
+set b b19
+set pause p19
+op add want base 19
+op add back @counter 1
+jump serve always
+set u19 u
+set b19 b
+set p19 pause
+slot20:
+# slot 20
+jump slot21 equal ore20 0
+set x dest20_x
+set y dest20_y
+set item ore20
+set u u20
+set b b20
+set pause p20
+op add want base 20
+op add back @counter 1
+jump serve always
+set u20 u
+set b20 b
+set p20 pause
+slot21:
+# slot 21
+jump slot22 equal ore21 0
+set x dest21_x
+set y dest21_y
+set item ore21
+set u u21
+set b b21
+set pause p21
+op add want base 21
+op add back @counter 1
+jump serve always
+set u21 u
+set b21 b
+set p21 pause
+slot22:
+# slot 22
+jump slot23 equal ore22 0
+set x dest22_x
+set y dest22_y
+set item ore22
+set u u22
+set b b22
+set pause p22
+op add want base 22
+op add back @counter 1
+jump serve always
+set u22 u
+set b22 b
+set p22 pause
+slot23:
+# slot 23
+jump slot24 equal ore23 0
+set x dest23_x
+set y dest23_y
+set item ore23
+set u u23
+set b b23
+set pause p23
+op add want base 23
+op add back @counter 1
+jump serve always
+set u23 u
+set b23 b
+set p23 pause
+slot24:
+# slot 24
+jump slot25 equal ore24 0
+set x dest24_x
+set y dest24_y
+set item ore24
+set u u24
+set b b24
+set pause p24
+op add want base 24
+op add back @counter 1
+jump serve always
+set u24 u
+set b24 b
+set p24 pause
+slot25:
+# --- nobody took the free unit: start again with the first slot
+jump status equal free null
+set turn 0
+status:
+print "[accent]Material Supply 2[] by [royal]Darko[]\nunits busy: "
+print busy
+print "\ntargets waiting for a free unit: "
+print wait
+print "\ntargets without building: "
+print gone
+print "\ntargets waiting for items in the core: "
+print low
+printflush message1
+jump main always
+# ===== one target: x y item, u = its unit, b = its building, pause = do not try before
+serve:
+op greaterThan d pause 0
+op add gone gone d
+sensor d u @dead
+jump idle notEqual d 0
+sensor f u @flag
+jump work equal f want
+# --- no unit: does the target need something?
+idle:
+set u null
+sensor d b @dead
+jump unknown notEqual d 0
+sensor stock b item
+sensor cap b @itemCapacity
+op max cap cap 10
+op mul cap cap FILL
+jump return greaterThanEq stock cap
+jump need always
+unknown:
+jump return lessThan @second pause
+need:
+set ask 1
+sensor s core item
+jump enough greaterThan s KEEP
+op add low low 1
+jump return always
+enough:
+jump nofree equal free null
+jump nofree lessThanEq want turn
+set u free
+set free null
+set turn want
+ubind u
+ucontrol flag want 0 0 0 0
+jump work always
+nofree:
+op add wait wait 1
+jump return always
+# --- has a unit: load or deliver
+work:
+op add busy busy 1
+ubind u
+sensor n u @totalItems
+sensor cargo u @firstItem
+jump load equal n 0
+jump deliver equal cargo item
+load:
+ulocate building core false @copper cx cy found core
+jump return equal core null
+ucontrol approach cx cy 4 0 0
+ucontrol within cx cy 6 near 0
+jump return equal near 0
+jump fetch equal n 0
+# --- wrong cargo goes back into the core, or away if the core is full
+ucontrol itemDrop core n 0 0 0
+sensor s core cargo
+sensor cap core @itemCapacity
+jump return lessThan s cap
+ucontrol itemDrop @air n 0 0 0
+jump return always
+# --- take only what fits into the target
+fetch:
+set n 999
+sensor d b @dead
+jump amount notEqual d 0
+sensor stock b item
+sensor cap b @itemCapacity
+op max cap cap 10
+op sub n cap stock
+amount:
+sensor s core item
+op sub s s KEEP
+op min n n s
+jump done lessThanEq n 0
+ucontrol itemTake core item n 0 0
+jump return always
+deliver:
+ucontrol approach x y 3 0 0
+ucontrol within x y 5 near 0
+jump return equal near 0
+ucontrol getBlock x y type b floor
+jump found notEqual b null
+# --- nothing there: try again later
+op add pause @second 20
+jump done always
+found:
+set pause 0
+ucontrol itemDrop b n 0 0 0
+sensor n u @totalItems
+sensor stock b item
+sensor cap b @itemCapacity
+jump empty equal n 0
+jump return lessThan stock cap
+jump done always
+# --- keep the unit if the target needs more and nobody else waits
+empty:
+jump done greaterThan waited 0
+op max cap cap 10
+op mul cap cap FILL
+jump return lessThan stock cap
+# --- unit is free: offer it to the next targets of this pass, meanwhile fly home
+done:
+ucontrol flag 0 0 0 0 0
+ucontrol approach cx cy 6 0 0
+select free equal free null u free
+set u null
+return:
+set @counter back

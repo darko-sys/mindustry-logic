@@ -1,0 +1,852 @@
+set dest_units 1
+set num_dest 0
+op mul num_units num_dest dest_units
+set dest1_x 0
+set dest1_y 0
+set ore1 0
+set dest2_x 0
+set dest2_y 0
+set ore2 0
+set dest3_x 0
+set dest3_y 0
+set ore3 0
+set dest4_x 0
+set dest4_y 0
+set ore4 0
+set dest5_x 0
+set dest5_y 0
+set ore5 0
+set dest6_x 0
+set dest6_y 0
+set ore6 0
+set dest7_x 0
+set dest7_y 0
+set ore7 0
+set dest8_x 0
+set dest8_y 0
+set ore8 0
+set dest9_x 0
+set dest9_y 0
+set ore9 0
+set dest10_x 0
+set dest10_y 0
+set ore10 0
+set dest11_x 0
+set dest11_y 0
+set ore11 0
+set dest12_x 0
+set dest12_y 0
+set ore12 0
+set dest13_x 0
+set dest13_y 0
+set ore13 0
+set dest14_x 0
+set dest14_y 0
+set ore14 0
+set dest15_x 0
+set dest15_y 0
+set ore15 0
+set dest16_x 0
+set dest16_y 0
+set ore16 0
+set dest17_x 0
+set dest17_y 0
+set ore17 0
+set dest18_x 0
+set dest18_y 0
+set ore18 0
+set dest19_x 0
+set dest19_y 0
+set ore19 0
+set dest20_x 0
+set dest20_y 0
+set ore20 0
+set dest21_x 0
+set dest21_y 0
+set ore21 0
+set dest22_x 0
+set dest22_y 0
+set ore22 0
+set dest23_x 0
+set dest23_y 0
+set ore23 0
+set dest24_x 0
+set dest24_y 0
+set ore24 0
+set cnt 0
+set cnt_units 0
+ubind @flare
+ulocate building core false @copper core_x core_y found kore
+ucontrol stop 0 0 0 0 0
+op add __popstackprint_ops @counter 1
+set @counter 464
+jump 463 notEqual true true
+sensor _temp2 switch1 @enabled
+jump 86 notEqual _temp2 false
+set @counter 88
+op add __popstackreset_flags @counter 1
+set @counter 519
+op add cnt cnt 1
+op mod mode cnt num_units
+op add mode mode 1
+ubind @flare
+sensor flagg @unit @flag
+jump 127 equal flagg 1
+jump 141 equal flagg 2
+jump 155 equal flagg 3
+jump 169 equal flagg 4
+jump 183 equal flagg 5
+jump 197 equal flagg 6
+jump 211 equal flagg 7
+jump 225 equal flagg 8
+jump 239 equal flagg 9
+jump 253 equal flagg 10
+jump 267 equal flagg 11
+jump 281 equal flagg 12
+jump 295 equal flagg 13
+jump 309 equal flagg 14
+jump 323 equal flagg 15
+jump 337 equal flagg 16
+jump 351 equal flagg 17
+jump 365 equal flagg 18
+jump 379 equal flagg 19
+jump 393 equal flagg 20
+jump 407 equal flagg 21
+jump 421 equal flagg 22
+jump 435 equal flagg 23
+jump 449 equal flagg 24
+jump 119 lessThan cnt_units num_units
+set @counter 124
+ucontrol flag mode 0 0 0 0
+op add cnt_units cnt_units 1
+op add __popstackinit_urefs @counter 1
+set @counter 535
+set @counter 82
+op add __popstackcheck_dead @counter 1
+set @counter 609
+jump 83 equal flagg 0
+set material ore1
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp6 __returnVarcheck_unit true
+jump 136 notEqual _temp6 false
+set materiall ore1
+op add __popstackload @counter 1
+set @counter 485
+set @counter 140
+set dest_x dest1_x
+set dest_y dest1_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore2
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp8 __returnVarcheck_unit true
+jump 150 notEqual _temp8 false
+set materiall ore2
+op add __popstackload @counter 1
+set @counter 485
+set @counter 154
+set dest_x dest2_x
+set dest_y dest2_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore3
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp10 __returnVarcheck_unit true
+jump 164 notEqual _temp10 false
+set materiall ore3
+op add __popstackload @counter 1
+set @counter 485
+set @counter 168
+set dest_x dest3_x
+set dest_y dest3_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore4
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp12 __returnVarcheck_unit true
+jump 178 notEqual _temp12 false
+set materiall ore4
+op add __popstackload @counter 1
+set @counter 485
+set @counter 182
+set dest_x dest4_x
+set dest_y dest4_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore5
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp14 __returnVarcheck_unit true
+jump 192 notEqual _temp14 false
+set materiall ore5
+op add __popstackload @counter 1
+set @counter 485
+set @counter 196
+set dest_x dest5_x
+set dest_y dest5_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore6
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp16 __returnVarcheck_unit true
+jump 206 notEqual _temp16 false
+set materiall ore6
+op add __popstackload @counter 1
+set @counter 485
+set @counter 210
+set dest_x dest6_x
+set dest_y dest6_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore7
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp18 __returnVarcheck_unit true
+jump 220 notEqual _temp18 false
+set materiall ore7
+op add __popstackload @counter 1
+set @counter 485
+set @counter 224
+set dest_x dest7_x
+set dest_y dest7_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore8
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp20 __returnVarcheck_unit true
+jump 234 notEqual _temp20 false
+set materiall ore8
+op add __popstackload @counter 1
+set @counter 485
+set @counter 238
+set dest_x dest8_x
+set dest_y dest8_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore9
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp22 __returnVarcheck_unit true
+jump 248 notEqual _temp22 false
+set materiall ore9
+op add __popstackload @counter 1
+set @counter 485
+set @counter 252
+set dest_x dest9_x
+set dest_y dest9_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore10
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp24 __returnVarcheck_unit true
+jump 262 notEqual _temp24 false
+set materiall ore10
+op add __popstackload @counter 1
+set @counter 485
+set @counter 266
+set dest_x dest10_x
+set dest_y dest10_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore11
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp26 __returnVarcheck_unit true
+jump 276 notEqual _temp26 false
+set materiall ore11
+op add __popstackload @counter 1
+set @counter 485
+set @counter 280
+set dest_x dest11_x
+set dest_y dest11_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore12
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp28 __returnVarcheck_unit true
+jump 290 notEqual _temp28 false
+set materiall ore12
+op add __popstackload @counter 1
+set @counter 485
+set @counter 294
+set dest_x dest12_x
+set dest_y dest12_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore13
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp30 __returnVarcheck_unit true
+jump 304 notEqual _temp30 false
+set materiall ore13
+op add __popstackload @counter 1
+set @counter 485
+set @counter 308
+set dest_x dest13_x
+set dest_y dest13_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore14
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp32 __returnVarcheck_unit true
+jump 318 notEqual _temp32 false
+set materiall ore14
+op add __popstackload @counter 1
+set @counter 485
+set @counter 322
+set dest_x dest14_x
+set dest_y dest14_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore15
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp34 __returnVarcheck_unit true
+jump 332 notEqual _temp34 false
+set materiall ore15
+op add __popstackload @counter 1
+set @counter 485
+set @counter 336
+set dest_x dest15_x
+set dest_y dest15_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore16
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp36 __returnVarcheck_unit true
+jump 346 notEqual _temp36 false
+set materiall ore16
+op add __popstackload @counter 1
+set @counter 485
+set @counter 350
+set dest_x dest16_x
+set dest_y dest16_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore17
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp38 __returnVarcheck_unit true
+jump 360 notEqual _temp38 false
+set materiall ore17
+op add __popstackload @counter 1
+set @counter 485
+set @counter 364
+set dest_x dest17_x
+set dest_y dest17_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore18
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp40 __returnVarcheck_unit true
+jump 374 notEqual _temp40 false
+set materiall ore18
+op add __popstackload @counter 1
+set @counter 485
+set @counter 378
+set dest_x dest18_x
+set dest_y dest18_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore19
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp42 __returnVarcheck_unit true
+jump 388 notEqual _temp42 false
+set materiall ore19
+op add __popstackload @counter 1
+set @counter 485
+set @counter 392
+set dest_x dest19_x
+set dest_y dest19_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore20
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp44 __returnVarcheck_unit true
+jump 402 notEqual _temp44 false
+set materiall ore20
+op add __popstackload @counter 1
+set @counter 485
+set @counter 406
+set dest_x dest20_x
+set dest_y dest20_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore21
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp46 __returnVarcheck_unit true
+jump 416 notEqual _temp46 false
+set materiall ore21
+op add __popstackload @counter 1
+set @counter 485
+set @counter 420
+set dest_x dest21_x
+set dest_y dest21_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore22
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp48 __returnVarcheck_unit true
+jump 430 notEqual _temp48 false
+set materiall ore22
+op add __popstackload @counter 1
+set @counter 485
+set @counter 434
+set dest_x dest22_x
+set dest_y dest22_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore23
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp50 __returnVarcheck_unit true
+jump 444 notEqual _temp50 false
+set materiall ore23
+op add __popstackload @counter 1
+set @counter 485
+set @counter 448
+set dest_x dest23_x
+set dest_y dest23_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+set material ore24
+op add __popstackcheck_unit @counter 1
+set @counter 476
+op strictEqual _temp52 __returnVarcheck_unit true
+jump 458 notEqual _temp52 false
+set materiall ore24
+op add __popstackload @counter 1
+set @counter 485
+set @counter 462
+set dest_x dest24_x
+set dest_y dest24_y
+op add __popstackunload @counter 1
+set @counter 505
+set @counter 82
+end
+print "[red]Material Supply v1.0\n"
+print "[stat]231126 by [blue]Darko\n"
+print "[acid]Intented to work with up to 24 destinations/flares. Flares fetch items from core and supply to 'their' destination.\nSETUP: Enter the amount of destinations, their coordinates and the kind of material.\nYou can reset the program if you enable a connected switch1.\n"
+print "\n[lightgray]"
+print kore
+print " at: "
+print core_x
+print ","
+print core_y
+printflush message1
+set __returnVarprint_ops 0
+set @counter __popstackprint_ops
+sensor _temp54 @unit @totalItems
+jump 480 greaterThan _temp54 0
+set __ternary_temp53_return false
+set @counter 482
+sensor _temp56 @unit @firstItem
+op equal __ternary_temp53_return _temp56 material
+set res __ternary_temp53_return
+set __returnVarcheck_unit res
+set @counter __popstackcheck_unit
+ucontrol within core_x core_y 5 ans 0
+jump 488 notEqual ans true
+set @counter 490
+ucontrol approach core_x core_y 3 0 0
+set @counter 83
+sensor _temp61 @unit @totalItems
+op notEqual _temp62 _temp61 0
+jump 497 notEqual _temp62 true
+ucontrol itemDrop kore 10 0 0 0
+ucontrol itemDrop @air 10 0 0 0
+set @counter 83
+set @counter 490
+sensor _temp64 @unit @totalItems
+op notEqual _temp65 _temp64 10
+jump 503 notEqual _temp65 true
+ucontrol itemTake kore materiall 10 0 0
+set @counter 83
+set @counter 497
+set __returnVarload 0
+set @counter __popstackload
+ucontrol within dest_x dest_y 5 ans 0
+jump 508 notEqual ans true
+set @counter 510
+ucontrol approach dest_x dest_y 3 0 0
+set @counter 83
+ucontrol getBlock dest_x dest_y 0 building 0
+sensor _temp69 @unit @totalItems
+op notEqual _temp70 _temp69 0
+jump 517 notEqual _temp70 true
+ucontrol itemDrop building 10 0 0 0
+set @counter 83
+set @counter 511
+set __returnVarunload 0
+set @counter __popstackunload
+control enabled switch1 0 0 0 0
+set i 0
+jump 532 greaterThanEq i 64
+ubind @flare
+sensor _temp73 @unit @totalItems
+op notEqual _temp74 _temp73 0
+jump 528 notEqual _temp74 true
+ucontrol itemDrop @air 256 0 0 0
+set @counter 523
+ucontrol flag 0 0 0 0 0
+ucontrol approach core_x core_y 7 0 0
+op add i i 1
+set @counter 521
+end
+set __returnVarreset_flags 0
+set @counter __popstackreset_flags
+jump 537 equal mode 1
+set @counter 538
+set uref1 @unit
+jump 540 equal mode 2
+set @counter 541
+set uref2 @unit
+jump 543 equal mode 3
+set @counter 544
+set uref3 @unit
+jump 546 equal mode 4
+set @counter 547
+set uref4 @unit
+jump 549 equal mode 5
+set @counter 550
+set uref5 @unit
+jump 552 equal mode 6
+set @counter 553
+set uref6 @unit
+jump 555 equal mode 7
+set @counter 556
+set uref7 @unit
+jump 558 equal mode 8
+set @counter 559
+set uref8 @unit
+jump 561 equal mode 9
+set @counter 562
+set uref9 @unit
+jump 564 equal mode 10
+set @counter 565
+set uref10 @unit
+jump 567 equal mode 11
+set @counter 568
+set uref11 @unit
+jump 570 equal mode 12
+set @counter 571
+set uref12 @unit
+jump 573 equal mode 13
+set @counter 574
+set uref13 @unit
+jump 576 equal mode 14
+set @counter 577
+set uref14 @unit
+jump 579 equal mode 15
+set @counter 580
+set uref15 @unit
+jump 582 equal mode 16
+set @counter 583
+set uref16 @unit
+jump 585 equal mode 17
+set @counter 586
+set uref17 @unit
+jump 588 equal mode 18
+set @counter 589
+set uref18 @unit
+jump 591 equal mode 19
+set @counter 592
+set uref19 @unit
+jump 594 equal mode 20
+set @counter 595
+set uref20 @unit
+jump 597 equal mode 21
+set @counter 598
+set uref21 @unit
+jump 600 equal mode 22
+set @counter 601
+set uref22 @unit
+jump 603 equal mode 23
+set @counter 604
+set uref23 @unit
+jump 606 equal mode 24
+set @counter 607
+set uref24 @unit
+set __returnVarinit_urefs 0
+set @counter __popstackinit_urefs
+jump 611 greaterThan cnt_units 0
+set @counter 619
+jump 613 equal mode 1
+set @counter 619
+ubind uref1
+sensor result @unit @dead
+jump 617 notEqual result false
+set @counter 619
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 621 greaterThan cnt_units 1
+set @counter 629
+jump 623 equal mode 2
+set @counter 629
+ubind uref2
+sensor result @unit @dead
+jump 627 notEqual result false
+set @counter 629
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 631 greaterThan cnt_units 2
+set @counter 639
+jump 633 equal mode 3
+set @counter 639
+ubind uref3
+sensor result @unit @dead
+jump 637 notEqual result false
+set @counter 639
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 641 greaterThan cnt_units 3
+set @counter 649
+jump 643 equal mode 4
+set @counter 649
+ubind uref4
+sensor result @unit @dead
+jump 647 notEqual result false
+set @counter 649
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 651 greaterThan cnt_units 4
+set @counter 659
+jump 653 equal mode 5
+set @counter 659
+ubind uref5
+sensor result @unit @dead
+jump 657 notEqual result false
+set @counter 659
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 661 greaterThan cnt_units 5
+set @counter 669
+jump 663 equal mode 6
+set @counter 669
+ubind uref6
+sensor result @unit @dead
+jump 667 notEqual result false
+set @counter 669
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 671 greaterThan cnt_units 6
+set @counter 679
+jump 673 equal mode 7
+set @counter 679
+ubind uref7
+sensor result @unit @dead
+jump 677 notEqual result false
+set @counter 679
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 681 greaterThan cnt_units 7
+set @counter 689
+jump 683 equal mode 8
+set @counter 689
+ubind uref8
+sensor result @unit @dead
+jump 687 notEqual result false
+set @counter 689
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 691 greaterThan cnt_units 8
+set @counter 699
+jump 693 equal mode 9
+set @counter 699
+ubind uref9
+sensor result @unit @dead
+jump 697 notEqual result false
+set @counter 699
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 701 greaterThan cnt_units 9
+set @counter 709
+jump 703 equal mode 10
+set @counter 709
+ubind uref10
+sensor result @unit @dead
+jump 707 notEqual result false
+set @counter 709
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 711 greaterThan cnt_units 10
+set @counter 719
+jump 713 equal mode 11
+set @counter 719
+ubind uref11
+sensor result @unit @dead
+jump 717 notEqual result false
+set @counter 719
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 721 greaterThan cnt_units 11
+set @counter 729
+jump 723 equal mode 12
+set @counter 729
+ubind uref12
+sensor result @unit @dead
+jump 727 notEqual result false
+set @counter 729
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 731 greaterThan cnt_units 12
+set @counter 739
+jump 733 equal mode 13
+set @counter 739
+ubind uref13
+sensor result @unit @dead
+jump 737 notEqual result false
+set @counter 739
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 741 greaterThan cnt_units 13
+set @counter 749
+jump 743 equal mode 14
+set @counter 749
+ubind uref14
+sensor result @unit @dead
+jump 747 notEqual result false
+set @counter 749
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 751 greaterThan cnt_units 14
+set @counter 759
+jump 753 equal mode 15
+set @counter 759
+ubind uref15
+sensor result @unit @dead
+jump 757 notEqual result false
+set @counter 759
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 761 greaterThan cnt_units 15
+set @counter 769
+jump 763 equal mode 16
+set @counter 769
+ubind uref16
+sensor result @unit @dead
+jump 767 notEqual result false
+set @counter 769
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 771 greaterThan cnt_units 16
+set @counter 779
+jump 773 equal mode 17
+set @counter 779
+ubind uref17
+sensor result @unit @dead
+jump 777 notEqual result false
+set @counter 779
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 781 greaterThan cnt_units 17
+set @counter 789
+jump 783 equal mode 18
+set @counter 789
+ubind uref18
+sensor result @unit @dead
+jump 787 notEqual result false
+set @counter 789
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 791 greaterThan cnt_units 18
+set @counter 799
+jump 793 equal mode 19
+set @counter 799
+ubind uref19
+sensor result @unit @dead
+jump 797 notEqual result false
+set @counter 799
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 801 greaterThan cnt_units 19
+set @counter 809
+jump 803 equal mode 20
+set @counter 809
+ubind uref20
+sensor result @unit @dead
+jump 807 notEqual result false
+set @counter 809
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 811 greaterThan cnt_units 20
+set @counter 819
+jump 813 equal mode 21
+set @counter 819
+ubind uref21
+sensor result @unit @dead
+jump 817 notEqual result false
+set @counter 819
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 821 greaterThan cnt_units 21
+set @counter 829
+jump 823 equal mode 22
+set @counter 829
+ubind uref22
+sensor result @unit @dead
+jump 827 notEqual result false
+set @counter 829
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 831 greaterThan cnt_units 22
+set @counter 839
+jump 833 equal mode 23
+set @counter 839
+ubind uref23
+sensor result @unit @dead
+jump 837 notEqual result false
+set @counter 839
+op add __popstackreset_flags @counter 1
+set @counter 519
+jump 841 greaterThan cnt_units 23
+set @counter 849
+jump 843 equal mode 24
+set @counter 849
+ubind uref24
+sensor result @unit @dead
+jump 847 notEqual result false
+set @counter 849
+op add __popstackreset_flags @counter 1
+set @counter 519
+set __returnVarcheck_dead 0
+set @counter __popstackcheck_dead
+
